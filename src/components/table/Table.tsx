@@ -113,7 +113,7 @@ export function Table({ column, data, resetDataFunc, user, filters, columnFilter
     const hasActiveFilters = filterCenter.length > 0 || filterClient.length > 0 || filterWorker.length > 0 || filterService.length > 0;
 
     const pagination = totalRows > pageSize && (
-        <div className="d-flex align-items-center gap-2 my-2" style={{ fontSize: '14px' }}>
+        <div className="pt-pager">
             <button className="btn btn-sm btn-outline-secondary" disabled={currentPage === 0} onClick={() => goToPage(0)}>«</button>
             <button className="btn btn-sm btn-outline-secondary" disabled={currentPage === 0} onClick={() => goToPage(currentPage - 1)}>‹ Previous</button>
             <span>
@@ -121,7 +121,7 @@ export function Table({ column, data, resetDataFunc, user, filters, columnFilter
             </span>
             <button className="btn btn-sm btn-outline-secondary" disabled={currentPage >= pageCount - 1} onClick={() => goToPage(currentPage + 1)}>Next ›</button>
             <button className="btn btn-sm btn-outline-secondary" disabled={currentPage >= pageCount - 1} onClick={() => goToPage(pageCount - 1)}>»</button>
-            {serverPaging?.loading && <span className="text-muted">Loading…</span>}
+            {serverPaging?.loading && <span>Loading…</span>}
         </div>
     );
 
@@ -129,14 +129,7 @@ export function Table({ column, data, resetDataFunc, user, filters, columnFilter
         <>
             {/* Active Filters Display */}
             {isTransactionTable && hasActiveFilters && (
-                <div style={{
-                    marginBottom: '10px',
-                    padding: '8px 12px',
-                    backgroundColor: '#f8f9fa',
-                    border: '1px solid #dee2e6',
-                    borderRadius: '4px',
-                    fontSize: '14px'
-                }}>
+                <div className="pt-filterbar">
                     <strong>Active Filters:</strong>
                     {filterCenter.length > 0 && (
                         <span style={{ marginLeft: '15px' }}>

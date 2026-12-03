@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { ButtonsRadio } from "../components/ButtonsRadio"
 import { DatabaseForm } from "../components/popup/DatabaseForm";
 import { Table } from "../components/table/Table"
-import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import { MultiFilterInput } from './MultipleFilterInput';
+import { PageHeader, Segmented } from '../components/ui';
 import { BatchTransactionForm } from '../components/BatchTransactionForm';
-import { Toast, ToastContainer, Form } from "react-bootstrap";
-import './Transactions.css';
+import { Toast, ToastContainer } from "react-bootstrap";
 import React from 'react';
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 import type { OnDataChange } from './Application';
@@ -38,7 +36,6 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
 
-    const [idButtons, setIdButtons] = useState(0);
     const [subNavigation, setSubNavigation] = useState(0); // 0 = transactions, 1 = costs
     const currentCollection: CollectionName = subNavigation === 0 ? "transaction" : "costTransactions";
 
@@ -48,10 +45,6 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
         setShow(false)
         if (change) onDataChange(currentCollection, change);
     }, [onDataChange, currentCollection])
-
-    const buttonsName: string[] = [
-        "transaction"
-    ];
 
     const subNavigationNames: string[] = [
         "Transactions",
@@ -90,6 +83,7 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
     const [filtersClient, setFiltersClient] = useState<string[]>([]);
     const [filtersWorker, setFiltersWorker] = useState<string[]>([]);
     const [filtersService, setFiltersService] = useState<string[]>([]);
+    const [filterResetKey, setFilterResetKey] = useState(0); // remounts the filter boxes after "Clear all"
     
     // Stable object so the table doesn't recompute its rows on unrelated re-renders
     const tableFilters = React.useMemo(
@@ -415,173 +409,84 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
         if (e.key === 'Enter' || e.key === ' ') handleScrollToBottom();
     };
 
-    return <>
-    <div ref={scrollDivRef} className='p-5' style={{height: "100vh", overflow:"auto"}}>
-        <div style={{ display: "flex", alignItems: "center" }}>
-            <ButtonsRadio buttonsName={buttonsName} onChangeFunction={setIdButtons} selectedButton={idButtons}/>
-            <Button className='m-2'style={{ borderRadius: "25px", backgroundColor: "#F2F2F2", color:"#706762", borderColor: 'transparent', height: "33px", width: "33px", display: "flex", alignItems: "center", justifyContent: "center" }} onClick={handleShow}>
-                +
-            </Button>
-            <Button 
-                onClick={() => setShowBatchModal(true)}
-                style={{ marginLeft: '10px', backgroundColor: "#FFEEE7", border: "solid 0.5px #D95213", color: "#D95213" }}
-            >
-                Add Multiple Transactions
-            </Button>
-            
-            {/* PDF Import - Only show for admin users */}
-            {isAdmin && (
-                <>
-                    {/* Center Selection for PDF Import - Only show for multi-center users */}
-                    {getUserAvailableCenters().length > 1 && (
-                        <div style={{ display: 'inline-block', marginLeft: '10px' }}>
-                            <Form.Select 
-                                value={selectedCenterId}
-                                onChange={(e) => setSelectedCenterId(e.target.value)}
-                                style={{ 
-                                    width: '200px', 
-                                    height: '38px',
-                                    border: "solid 1px #4CAF50",
-                                    borderRadius: '4px',
-                                    fontSize: '14px'
-                                }}
-                            >
-                                <option value="">Select Center for PDF Import</option>
-                                {getUserAvailableCenters().map((center: any) => (
-                                    <option key={center._id} value={center._id}>
-                                        {center.name}
-                                    </option>
-                                ))}
-                            </Form.Select>
-                        </div>
-                    )}
-                    
-                    <Button 
-                        onClick={handlePdfImport}
-                        style={{ 
-                            marginLeft: '10px', 
-                            backgroundColor: "#E8F5E8", 
-                            border: "solid 0.5px #4CAF50", 
-                            color: "#2E7D32" 
-                        }}
-                    >
-                        <i className="fas fa-file-pdf me-2"></i>
-                        Import from PDF
-                        {getUserAvailableCenters().length === 1 && (
-                            <span style={{ fontSize: '12px', marginLeft: '5px' }}>
-                                ({getUserAvailableCenters()[0]?.name})
-                            </span>
-                        )}
-                    </Button>
-                </>
-            )}
-            <button 
-                className={deleteLines.length === 0 ? "logout-button-grey" : "logout-button"} 
-                onClick={() => deleteSelectedTransactions(deleteLines)}
-                disabled={isDeleting || deleteLines.length === 0}
-            >
-                {isDeleting ? 'Deleting...' : `Delete${deleteLines.length > 0 ? ` (${deleteLines.length})` : ''}`}
-            </button>
-        </div>
+    const hasFilters = filtersCenter.length > 0 || filtersClient.length > 0 || filtersWorker.length > 0 || filtersService.length > 0;
+    const isCosts = subNavigation === 1;
 
-        {/* Sub-navigation for Transactions vs Costs */}
-        <div style={{ display: "flex", alignItems: "center", marginTop: "10px", marginBottom: "10px" }}>
-            {filteredSubNavigationNames.map((name, index) => (
+    return <>
+    <div ref={scrollDivRef} className="pt pt-page">
+        <PageHeader
+            title="Transactions"
+            subtitle={`${(list.total || 0).toLocaleString('en-GB')} ${isCosts ? 'costs' : 'transactions'}${hasFilters ? ' matching the filters' : ''}`}
+            actions={<>
                 <button
-                    key={index}
-                    onClick={() => setSubNavigation(index)}
-                    style={{
-                        padding: "8px 16px",
-                        marginRight: "10px",
-                        backgroundColor: subNavigation === index ? "#007bff" : "#f8f9fa",
-                        color: subNavigation === index ? "white" : "#495057",
-                        border: "1px solid #dee2e6",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        fontSize: "14px"
-                    }}
+                    className="pt-btn pt-btn-danger"
+                    onClick={() => deleteSelectedTransactions(deleteLines)}
+                    disabled={isDeleting || deleteLines.length === 0}
                 >
+                    {isDeleting ? 'Deleting…' : `Delete${deleteLines.length > 0 ? ` (${deleteLines.length})` : ''}`}
+                </button>
+                {isAdmin && (
+                    <>
+                        {getUserAvailableCenters().length > 1 && (
+                            <select className="pt-input" value={selectedCenterId} onChange={(e) => setSelectedCenterId(e.target.value)} aria-label="Center for PDF import">
+                                <option value="">Center for PDF import…</option>
+                                {getUserAvailableCenters().map((center: any) => (
+                                    <option key={center._id} value={center._id}>{center.name}</option>
+                                ))}
+                            </select>
+                        )}
+                        <button className="pt-btn pt-btn-ghost" onClick={handlePdfImport}>
+                            Import from PDF
+                            {getUserAvailableCenters().length === 1 && <span className="pt-muted" style={{ fontSize: 12 }}>({getUserAvailableCenters()[0]?.name})</span>}
+                        </button>
+                    </>
+                )}
+                <button className="pt-btn pt-btn-soft" onClick={() => setShowBatchModal(true)}>Add multiple</button>
+                <button className="pt-btn pt-btn-primary" onClick={handleShow}>+ New {isCosts ? 'cost' : 'transaction'}</button>
+            </>}
+        />
+
+        <div className="pt-tabs" role="tablist">
+            {filteredSubNavigationNames.map((name, index) => (
+                <button key={name} role="tab" aria-selected={subNavigation === index} className={`pt-tab${subNavigation === index ? ' active' : ''}`} onClick={() => setSubNavigation(index)}>
                     {name}
                 </button>
             ))}
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", marginTop: "1vh" }}>
-            {/* Center filter: Only for admins */}
-            {canFilter && (
-                <MultiFilterInput name='Center' data={data} availableFilters={centerIds} modifyFilter={setFiltersCenter}/>
-            )}
-            
-            {/* Client filter: Only for admins */}
-            {canFilter && (
-                <MultiFilterInput name='Client' data={data} availableFilters={clientIds} modifyFilter={setFiltersClient}/>
-            )}
-            
-            {/* Worker filter: Only for admins */}
-            {canFilter && (
-                <MultiFilterInput name='Worker' data={data} availableFilters={workerIds} modifyFilter={setFiltersWorker}/>
-            )}
-            
-            {/* Service filter: Only for admins */}
-            {canFilter && (
-                <MultiFilterInput name='Service' data={data} availableFilters={serviceIds} modifyFilter={setFiltersService}/>
-            )}
-            
-            {/* Clear All Filters Button: Only for admins */}
-            {canFilter && (filtersCenter.length > 0 || filtersClient.length > 0 || filtersWorker.length > 0 || filtersService.length > 0) && (
-                <Button 
-                    onClick={() => {
-                        setFiltersCenter([]);
-                        setFiltersClient([]);
-                        setFiltersWorker([]);
-                        setFiltersService([]);
-                    }}
-                    style={{ 
-                        marginLeft: '10px', 
-                        backgroundColor: "#6c757d", 
-                        border: "solid 0.5px #6c757d", 
-                        color: "#ffffff",
-                        fontSize: '12px',
-                        padding: '4px 8px'
-                    }}
-                >
-                    Clear All Filters
-                </Button>
-            )}
-            
-            {/* Date order of the table (applies with or without filters) */}
-            <Button
-                onClick={() => setNewestFirst((v) => !v)}
-                title="Change the date order of the table"
-                style={{
-                    marginLeft: '10px',
-                    backgroundColor: "#FFFFFF",
-                    border: "1px solid #D95213",
-                    color: "#D95213",
-                    fontSize: '12px',
-                    padding: '4px 8px'
-                }}
-            >
-                {newestFirst ? 'Newest first ↓' : 'Oldest first ↑'}
-            </Button>
+        {canFilter && (
+            <div className="pt-card" style={{ marginBottom: 18 }}>
+                <div className="pt-card-head">
+                    <h2>Filters</h2>
+                    {hasFilters && (
+                        <button className="pt-link pt-small" onClick={() => { setFiltersCenter([]); setFiltersClient([]); setFiltersWorker([]); setFiltersService([]); setFilterResetKey((k) => k + 1); }}>
+                            Clear all filters
+                        </button>
+                    )}
+                </div>
+                <div className="pt-filters" key={filterResetKey}>
+                    <MultiFilterInput name='Center' data={data} availableFilters={centerIds} modifyFilter={setFiltersCenter}/>
+                    <MultiFilterInput name='Client' data={data} availableFilters={clientIds} modifyFilter={setFiltersClient}/>
+                    <MultiFilterInput name='Worker' data={data} availableFilters={workerIds} modifyFilter={setFiltersWorker}/>
+                    <MultiFilterInput name='Service' data={data} availableFilters={serviceIds} modifyFilter={setFiltersService}/>
+                </div>
+            </div>
+        )}
 
-            {/* Spacer to push scroll button to the right with proper separation */}
+        <div className="pt-toolbar">
+            <Segmented
+                value={newestFirst ? 'new' : 'old'}
+                onChange={(v) => setNewestFirst(v === 'new')}
+                options={[{ value: 'new', label: 'Newest first' }, { value: 'old', label: 'Oldest first' }]}
+                ariaLabel="Date order"
+            />
             <div style={{ flex: 1 }}></div>
-            
             {showScrollDown && (
-                <button
-                    className="bg-white rounded-full shadow p-2 flex items-center justify-center hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    aria-label="Scroll to bottom"
-                    tabIndex={0}
-                    onClick={handleScrollToBottom}
-                    onKeyDown={handleKeyDownDown}
-                    style={{ height: '33px', width: '33px', marginLeft: '20px' }}
-                >
-                    <FaArrowDown className="w-5 h-5 text-gray-700" />
+                <button className="pt-btn pt-btn-ghost pt-btn-sm" aria-label="Scroll to bottom" onClick={handleScrollToBottom} onKeyDown={handleKeyDownDown}>
+                    <FaArrowDown /> Bottom
                 </button>
             )}
         </div>
-
         <ToastContainer position="top-end" className="p-3 mt-5" style={{ zIndex: 1050 }}>
             <Toast 
                 show={notification.show} 
@@ -627,13 +532,13 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
             </Toast>
         </ToastContainer>
 
-        <Modal show={show} onHide={() => handleClose()}>
+        <Modal show={show} onHide={() => handleClose()} className="pt-modal" centered>
             <Modal.Header closeButton>
                 <Modal.Title>Add {subNavigation === 0 ? "Transaction" : "Cost"}</Modal.Title>
             </Modal.Header>
             <DatabaseForm columnName={subNavigation === 0 ? "transaction" : "costTransactions"} data={data} defaultValue={null} closePopupFunc={handleClose} user={user} />
         </Modal>
-        <Modal show={showBatchModal} onHide={() => handleCloseBatchForm()} size="lg">
+        <Modal show={showBatchModal} onHide={() => handleCloseBatchForm()} size="lg" className="pt-modal">
             <Modal.Header closeButton>
                 <Modal.Title>Add Multiple Transactions</Modal.Title>
             </Modal.Header>
@@ -645,8 +550,9 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
         </Modal>
         
         {list.error && (
-            <div className="alert alert-danger">Could not load {subNavigation === 0 ? "transactions" : "costs"}: {list.error}</div>
+            <div className="pt-alert pt-alert-red">Could not load {subNavigation === 0 ? "transactions" : "costs"}: {list.error}</div>
         )}
+        <div className="pt-table-card">
         <Table
             key={subNavigation === 0 ? "transactions" : "costs"}
             column={subNavigation === 0 ? "transaction" : "costTransactions"} 
@@ -660,17 +566,19 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
             toggleAllLines={toggleAllLines} 
             deleteLines={deleteLines}
         />
+        </div>
 
         {/* Floating Scroll Buttons */}
         {showScrollUp && (
             <button
-                className="fixed bottom-20 right-6 z-50 bg-white rounded-full shadow-lg p-3 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="pt-btn pt-btn-ghost"
+                style={{ position: 'fixed', bottom: 24, right: 28, zIndex: 50, borderRadius: '50%', width: 44, height: 44, justifyContent: 'center', boxShadow: '0 4px 16px rgba(43,37,34,.15)' }}
                 aria-label="Scroll to top"
                 tabIndex={0}
                 onClick={handleScrollToTop}
                 onKeyDown={handleKeyDownUp}
             >
-                <FaArrowUp className="w-5 h-5 text-gray-700" />
+                <FaArrowUp />
             </button>
         )}
     </div>

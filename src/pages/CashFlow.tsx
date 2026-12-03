@@ -15,6 +15,8 @@ import { CashFlowTrends } from './cashflow/CashFlowTrends';
 import { useState, useMemo, useEffect } from 'react';
 
 import "./dashboard.css"
+// Global table styles the Cash Flow tables rely on (kept as-is; the other pages use styles/theme.css)
+import "./CenterDatasView.css"
 
 const NO_IDS: string[] = [];
 

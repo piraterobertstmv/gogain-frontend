@@ -1,4 +1,4 @@
-import './Settings.css'
+import { PageHeader } from '../components/ui';
 import { findNameWithId } from '../tools/tools';
 import { getAllEntries } from '../tools/finance';
 import { fetchCollection } from '../services/api';
@@ -202,44 +202,50 @@ export function Reports({ data } : { data: any }) {
 
     const clientCount = exportableClients.length
 
-    return <>
-        <div style={{ margin: "1vw 2vw 0vw 2vw", paddingBottom: "1.5vw", borderBottom: "1px solid #DEDEDE" }}>
-            <div style={{ color: "rgb(115, 106, 101)", marginBottom: "0.5vw" }}>
-                Clients list: First Name, Last Name, Email, Phone Number, Gender, Birthdate, Zipcode, City and Address ({clientCount} clients; clients with an "@example.com" email are left out)
+    const allColumnsOn = names.every((n) => buttonStates[n]);
+
+    return (
+        <div className="pt pt-page">
+            <PageHeader title="Reports" subtitle="Download your data as CSV files (opens in Excel or Google Sheets)" />
+
+            <div className="pt-card">
+                <div className="pt-card-head">
+                    <div>
+                        <h2>Clients</h2>
+                        <div className="pt-muted pt-small">
+                            First name, last name, email, phone, gender, birthdate, zipcode, city and address · {clientCount.toLocaleString('en-GB')} clients
+                            (clients with an "@example.com" email are left out)
+                        </div>
+                    </div>
+                    <button className="pt-btn pt-btn-primary" disabled={clientCount === 0} onClick={exportClientsCSV}>Export clients</button>
+                </div>
             </div>
-            <button className="logout-button" style={{ margin: 0 }} disabled={clientCount === 0} onClick={exportClientsCSV}>
-                Export clients
-            </button>
+
+            <div className="pt-card">
+                <div className="pt-card-head">
+                    <div>
+                        <h2>Transactions & costs</h2>
+                        <div className="pt-muted pt-small">Revenues and costs from both lists, oldest first. Choose the columns to include.</div>
+                    </div>
+                    <button className="pt-btn pt-btn-primary" disabled={isExporting} onClick={exportCSV}>
+                        {isExporting ? 'Preparing export…' : 'Export transactions'}
+                    </button>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                    <span className="pt-muted pt-small" style={{ fontWeight: 600 }}>Columns</span>
+                    <button className="pt-link pt-small" onClick={() => setButtonStates(Object.fromEntries(names.map((n) => [n, !allColumnsOn])))}>
+                        {allColumnsOn ? 'Unselect all' : 'Select all'}
+                    </button>
+                </div>
+                <div className="pt-chips">
+                    {names.map((name) => (
+                        <button key={name} type="button" className={`pt-chip${buttonStates[name] ? ' active' : ''}`} onClick={() => toggleButton(name)} aria-pressed={buttonStates[name]}>
+                            {name.charAt(0).toUpperCase() + name.slice(1)}
+                        </button>
+                    ))}
+                </div>
+                {exportError && <div className="pt-alert pt-alert-red" style={{ marginTop: 14, marginBottom: 0 }}>Export failed: {exportError}</div>}
+            </div>
         </div>
-        <div style={{ margin: "1vw 0vw 0vw 0vw"}}>
-            <span style={{ margin: "0vw 0vw 0vw 2vw", color: "rgb(115, 106, 101)"}}>
-                Select the filters you need in your csv
-            </span>
-        </div>
-        <div style={{ margin: "2vw" }}>
-            {names.map((name) => (
-                <button
-                    key={name}
-                    onClick={() => toggleButton(name)}
-                    style={{
-                        margin: "5px",
-                        backgroundColor: buttonStates[name] ? "#C0FEC2" : "rgb(242, 242, 242)",
-                        color: "black",
-                        padding: "10px 15px",
-                        border: "none",
-                        borderRadius: "5px",
-                        cursor: "pointer",
-                    }}
-                >
-                    {name}
-                </button>
-            ))}
-        </div>
-        {/* Revenues and costs from both collections, oldest first. Transactions aren't kept
-            in memory any more, so the full lists are downloaded only when exporting. */}
-        <button className="logout-button" disabled={isExporting} onClick={exportCSV}>
-            {isExporting ? 'Preparing export…' : 'Export'}
-        </button>
-        {exportError && <div className="alert alert-danger" style={{ margin: "0 2vw" }}>Export failed: {exportError}</div>}
-    </>
+    )
 }

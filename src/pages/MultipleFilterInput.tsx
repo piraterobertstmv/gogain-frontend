@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { findNameWithId } from "../tools/tools";
 
+const normalize = (s: any) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+// One filter box of the Transactions page: search, tick entries, selected entries shown as removable tags
 export function MultiFilterInput({
     name,
     data,
@@ -13,102 +16,50 @@ export function MultiFilterInput({
     modifyFilter: any;
 }) {
     const [filters, setFilters] = useState<string[]>([]);
+    const [query, setQuery] = useState("");
+
+    const collection = name === "Worker" ? "users" : name.charAt(0).toLowerCase() + name.slice(1);
+    const labelOf = (id: string) => findNameWithId(data, id, collection);
 
     const toggleFilter = (filter: string) => {
-        let updatedFilters;
-        if (filters.includes(filter)) {
-            updatedFilters = filters.filter((f) => f !== filter);
-        } else {
-            updatedFilters = [...filters, filter];
-        }
-        setFilters(updatedFilters);
-        modifyFilter(updatedFilters);
+        const updated = filters.includes(filter) ? filters.filter((f) => f !== filter) : [...filters, filter];
+        setFilters(updated);
+        modifyFilter(updated);
     };
 
-    function removeFirstCharUppercase(str: string) {
-        if (!str) return "";
-        return str.charAt(0).toLowerCase() + str.slice(1);
-    }
+    const shown = useMemo(() => {
+        const q = normalize(query.trim());
+        const list = q ? availableFilters.filter((id) => normalize(labelOf(id)).includes(q)) : availableFilters;
+        return list.slice(0, 200); // long lists (clients) stay fast; search narrows them down
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [availableFilters, query, data]);
 
     return (
-        <div style={{ padding: "5px 40px 20px 0px" }}>
-            <h4 style={{ color: "rgb(115, 106, 101)" }}>{name}</h4>
-            <div
-                style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                    marginBottom: "10px",
-                    border: "1px solid #ccc",
-                    borderRadius: "4px",
-                    padding: "10px",
-                    maxHeight: "15vh",
-                    overflowY: "auto",
-                }}
-            >
-                {availableFilters.map((filter, index) => (
-                    <label
-                        key={index}
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            cursor: "pointer",
-                            gap: "10px",
-                            fontSize: "11px"
-                        }}
-                    >
-                        <input
-                            type="checkbox"
-                            checked={filters.includes(filter)}
-                            onChange={() => toggleFilter(filter)}
-                            style={{ cursor: "pointer", width: "1vw" }}
-                        />
-                        {name === "Worker"
-                            ? findNameWithId(data, filter, "users")
-                            : findNameWithId(data, filter, removeFirstCharUppercase(name))}
+        <div className="pt-filter">
+            <h4>{name}</h4>
+            {availableFilters.length > 8 && (
+                <input className="pt-input pt-filter-search" type="search" placeholder={`Search ${name.toLowerCase()}…`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={`Search ${name}`} />
+            )}
+            <div className="pt-filter-list">
+                {shown.map((filter) => (
+                    <label key={filter}>
+                        <input type="checkbox" checked={filters.includes(filter)} onChange={() => toggleFilter(filter)} />
+                        {labelOf(filter)}
                     </label>
                 ))}
+                {shown.length === 0 && <div className="pt-muted pt-small" style={{ padding: 8 }}>No match</div>}
+                {availableFilters.length > shown.length && !query && <div className="pt-muted pt-small" style={{ padding: 8 }}>Type to search all {availableFilters.length.toLocaleString('en-GB')}…</div>}
             </div>
-            <div>
-                {filters.map((filter, index) => (
-                    <span
-                        key={index}
-                        style={{
-                            display: "inline-flex",
-                            backgroundColor: "#f5f5f5",
-                            padding: "5px 10px",
-                            margin: "5px",
-                            borderRadius: "20px",
-                            border: "1px solid #a7a7a7",
-                            alignItems: "center",
-                            fontSize: "11px"
-                        }}
-                    >
-                        {name === "Worker"
-                            ? findNameWithId(data, filter, "users")
-                            : findNameWithId(data, filter, removeFirstCharUppercase(name))}
-                        <button
-                            onClick={() => toggleFilter(filter)}
-                            style={{
-                                marginLeft: "8px",
-                                backgroundColor: "#EE4F4F",
-                                color: "white",
-                                border: "none",
-                                borderRadius: "50%",
-                                width: "20px",
-                                height: "20px",
-                                textAlign: "center",
-                                cursor: "pointer",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                        >
-                            ×
-                        </button>
-                    </span>
-                ))}
-            </div>
+            {filters.length > 0 && (
+                <div className="pt-filter-tags">
+                    {filters.map((filter) => (
+                        <span key={filter} className="pt-filter-tag">
+                            {labelOf(filter)}
+                            <button type="button" aria-label={`Remove ${labelOf(filter)}`} onClick={() => toggleFilter(filter)}>×</button>
+                        </span>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

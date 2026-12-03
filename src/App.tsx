@@ -5,6 +5,7 @@ import { Application } from './pages/Application'
 import { Login } from './pages/Login'
 import { startKeepAlive } from './services/KeepAliveService'
 import { LoadingSpinner } from './components/LoadingSpinner'
+import { SESSION_EXPIRED_EVENT } from './services/api'
 
 function App() {
     const [user, setUser] = useState<any>({});
@@ -16,10 +17,15 @@ function App() {
         
         // Get user data on app load
         getUser();
+
+        // Token rejected by the server (e.g. expired after 24h): go back to the login page
+        const onSessionExpired = () => setUser({});
+        window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
         
         // Clean up keep-alive service when component unmounts
         return () => {
             stopKeepAliveService();
+            window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
         };
     }, [])
 

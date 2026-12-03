@@ -2,6 +2,17 @@
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'https://gogain-backend.onrender.com/';
 
+// Fired when the server rejects our login token (expired or revoked); App listens and shows the login page
+export const SESSION_EXPIRED_EVENT = 'gogain:session-expired';
+
+export function handleUnauthorized(response: Response): Response {
+    if (response.status === 401 && localStorage.getItem('authToken')) {
+        localStorage.removeItem('authToken');
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
+    return response;
+}
+
 export function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
     const token = localStorage.getItem('authToken');
     return fetch(`${API_URL}${path}`, {
@@ -11,7 +22,7 @@ export function apiFetch(path: string, options: RequestInit = {}): Promise<Respo
             ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
             ...(options.headers || {}),
         },
-    });
+    }).then(handleUnauthorized);
 }
 
 // Name used in the app's `data` object -> backend route and the key holding the list in the response.

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import { findNameWithId } from '../tools/tools';
 import { useTopClients } from '../services/serverData';
+import { Segmented } from '../components/ui';
 
 const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -50,43 +51,29 @@ export function TopClients({ data }: { data: any }) {
         setSelected({ row, client });
     };
 
-    const arrowStyle = { cursor: "pointer", border: "1px solid #DEDEDE", backgroundColor: "#FFFFFF", borderRadius: "8px", padding: "4px 12px", fontSize: "16px" };
-    const tabStyle = (active: boolean) => ({
-        cursor: "pointer",
-        whiteSpace: "nowrap" as const,
-        fontSize: "16px",
-        backgroundColor: "#FFFFFF",
-        border: active ? "1px solid #D95213" : "1px solid #DEDEDE",
-        borderRadius: "8px",
-        padding: "6px 14px",
-    });
 
     return (
-        <div style={{ marginTop: "1vh", marginLeft: "1vw", marginBottom: "3vw" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "1vw", flexWrap: "wrap" }}>
-                <span style={{ fontSize: "2em", marginLeft: "2vw", fontWeight: "600" }}>Top 10 clients</span>
-                <span style={tabStyle(tab === 'historical')} onClick={() => setTab('historical')}>Historical</span>
-                <span style={tabStyle(tab === 'month')} onClick={() => setTab('month')}>Monthly</span>
-                {tab === 'month' && (
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5vw" }}>
-                        <button type="button" aria-label="Previous month" style={arrowStyle} onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
-                        <input
-                            style={{ width: "11vw" }}
-                            aria-label="Month"
-                            type="month"
-                            value={month}
-                            onChange={(e) => { if (e.target.value) setMonth(e.target.value) }}
-                            className="form-control"
-                        />
-                        <button type="button" aria-label="Next month" style={arrowStyle} onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
-                    </div>
-                )}
-                <span style={{ color: "rgb(115, 106, 101)", fontSize: "14px" }}>
-                    {tab === 'historical' ? 'All time' : monthLabel(month)} · amounts including taxes
-                </span>
+        <div className="pt-card">
+            <div className="pt-card-head">
+                <div className="pt-card-tools">
+                    <h2>Top 10 clients</h2>
+                    <Segmented
+                        value={tab}
+                        onChange={setTab}
+                        options={[{ value: 'historical', label: 'Historical' }, { value: 'month', label: 'Monthly' }]}
+                    />
+                    {tab === 'month' && (
+                        <>
+                            <button type="button" aria-label="Previous month" className="pt-btn pt-btn-ghost pt-btn-sm" onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
+                            <input className="pt-input" aria-label="Month" type="month" value={month} onChange={(e) => { if (e.target.value) setMonth(e.target.value) }} />
+                            <button type="button" aria-label="Next month" className="pt-btn pt-btn-ghost pt-btn-sm" onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
+                        </>
+                    )}
+                </div>
+                <span className="pt-muted pt-small">{tab === 'historical' ? 'All time' : monthLabel(month)} · amounts including taxes</span>
             </div>
 
-            <div className="table-container" style={{ maxWidth: "60vw" }}>
+            <div className="pt-table-card" style={{ boxShadow: 'none', border: '1px solid #ECE7E3' }}>
                 {error ? (
                     <div className="alert alert-danger" style={{ margin: "1vw" }}>Could not load top clients: {error}</div>
                 ) : (
@@ -94,7 +81,7 @@ export function TopClients({ data }: { data: any }) {
                         <thead>
                             <tr>
                                 <th style={{ width: "8%" }}>#</th>
-                                <th style={{ textAlign: "left" }}>Client</th>
+                                <th>Client</th>
                                 <th>Visits</th>
                                 <th>Total spent</th>
                             </tr>
@@ -107,7 +94,7 @@ export function TopClients({ data }: { data: any }) {
                             ) : clients.map((row, index) => (
                                 <tr key={row.client} onClick={() => openClient(row)} title="Show client details" style={{ opacity: loading ? 0.5 : 1, cursor: "pointer" }}>
                                     <td className="highlight">{index + 1}</td>
-                                    <td style={{ textAlign: "left", color: "#D95213", textDecoration: "underline" }}>{findNameWithId(data, row.client, "client") || row.client}</td>
+                                    <td style={{ color: "#D95213", fontWeight: 600 }}>{findNameWithId(data, row.client, "client") || row.client}</td>
                                     <td>{row.count}</td>
                                     <td className="highlight">{euro.format(row.total)}</td>
                                 </tr>
@@ -117,7 +104,7 @@ export function TopClients({ data }: { data: any }) {
                 )}
             </div>
 
-            <Modal show={selected !== null} onHide={() => setSelected(null)} centered>
+            <Modal show={selected !== null} onHide={() => setSelected(null)} centered className="pt-modal">
                 <Modal.Header closeButton>
                     <Modal.Title>
                         {selected?.client ? `${selected.client.firstName ?? ""} ${selected.client.lastName ?? ""}`.trim() : "Client"}

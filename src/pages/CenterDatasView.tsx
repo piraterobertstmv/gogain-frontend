@@ -1,4 +1,3 @@
-import "./CenterDatasView.css"
 import { CenterDatasTable } from './CenterDatasTable'
 import { findNameWithId } from '../tools/tools';
 import { useMemo } from 'react';
@@ -81,33 +80,47 @@ function createDataToView(data: any, allTimeEntries: any[], monthEntries: any[])
 export function CenterDatasView({ data, allTimeEntries, monthEntries } : { data: any, allTimeEntries: any[], monthEntries: any[] }) {
     const dataToView: any = useMemo(() => createDataToView(data, allTimeEntries, monthEntries), [data, allTimeEntries, monthEntries])
     // const dataToView: any = concentrateData(data, dataToViewRaw)
-    return <>
-    <div style={{ display: "flex", flexWrap: "wrap", flexDirection: "column" }}>
-        <div style={{ marginTop: "1vh", marginLeft: "1vw" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between"}}>
-                <span style={{ fontSize: "2em", marginLeft: "2vw", fontWeight: "600" }}>All</span>
+    const all = dataToView.all;
+    const goGainCenters = Object.keys(dataToView).filter((key) =>
+        ["BOSQUET", "CORPORATE", "APP", "DIGITAL (GAIN ONE)"].includes(findNameWithId(data, key, "center")));
+    const kpi = (label: string, month: number, accumulated: number, format: (v: number) => string, cls = '') => (
+        <div className="pt-kpi">
+            <div className="pt-kpi-label">{label} · this month</div>
+            <div className={`pt-kpi-value ${cls}`}>{format(month)}</div>
+            <div className="pt-kpi-sub">Accumulated: <b>{format(accumulated)}</b></div>
+        </div>
+    );
+    const euro = (v: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v || 0);
+    const pct = (v: any) => `${Number(v || 0).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}%`;
 
+    return (
+        <div className="pt-stack">
+            <div className="pt-card">
+                <div className="pt-card-head">
+                    <div>
+                        <h2>All centers</h2>
+                        <div className="pt-muted pt-small">Amounts excluding taxes</div>
+                    </div>
+                    <img style={{ height: '90px', marginRight: '2vw' }} src={goGain} alt="GoGain" />
+                </div>
+                {all && (
+                    <div className="pt-kpis">
+                        {kpi('Revenue', all.month.income, all.accumulated.income, euro)}
+                        {kpi('Costs', all.month.costs, all.accumulated.costs, euro)}
+                        {kpi('Result', all.month.profit, all.accumulated.profit, euro, all.month.profit >= 0 ? 'pt-pos' : 'pt-neg')}
+                        {kpi('Margin', all.month.margin, all.accumulated.margin, pct)}
+                    </div>
+                )}
             </div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                {Object.entries(dataToView).map(([key, value]: any) => (
-                    key === "all" && <CenterDatasTable value={value} name={key} data={data} />
-                ))}
-                <div style={{ width: "-webkit-fill-available", display: "flex", justifyContent: "center" }}>
-                    <img style={{ height: '130px' }} src={goGain} alt="GoGain" />
+
+            <div className="pt-card">
+                <div className="pt-card-head"><h2>GoGain</h2></div>
+                <div className="pt-center-grid">
+                    {goGainCenters.map((key) => <CenterDatasTable key={key} value={dataToView[key]} name={key} data={data} />)}
                 </div>
             </div>
-        </div>
 
-        <div style={{ marginTop: "1vh", marginLeft: "1vw" }}>
-            <span style={{ fontSize: "2em", marginLeft: "2vw", fontWeight: "600" }}>GoGain</span>
-            <div style={{ display: "flex", flexWrap: "wrap" }}>
-            {Object.entries(dataToView).map(([key, value]: any) => (
-                (findNameWithId(data, key, "center") === "BOSQUET" || findNameWithId(data, key, "center") === "CORPORATE" || findNameWithId(data, key, "center") === "APP" || findNameWithId(data, key, "center") === "DIGITAL (GAIN ONE)") && <CenterDatasTable value={value} name={key} data={data} />
-            ))}
-            </div>
+            <TopClients data={data} />
         </div>
-
-        <TopClients data={data} />
-    </div>
-    </>
+    )
 }
