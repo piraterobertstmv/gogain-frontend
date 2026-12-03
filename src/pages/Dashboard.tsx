@@ -228,7 +228,9 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
     // Totals computed by the server (GET /reports/aggregate) for each chart's own date range.
     // They come back as one summary entry per entity and period (revenues and costs from both
     // collections, excluding taxes), so the calculations below work exactly as before.
-    const financialAgg = useAggregateEntries({ from: filterFinDateBegin, to: filterFinDateEnd, by: 'center', period: differenceInDays <= 31 ? 'day' : 'month' });
+    // Graphics → Financial transactions: revenue from the transactions, costs including the Société Générale
+    // expenses (counted as BOSQUET costs, same as Cash Flow), so Result and Margin reflect real spending.
+    const financialAgg = useAggregateEntries({ from: filterFinDateBegin, to: filterFinDateEnd, by: 'center', period: differenceInDays <= 31 ? 'day' : 'month', bank: 1 });
     // Revenue per employee (all centers) for the chosen month
     const employeeAgg = useAggregateEntries({ from: filterRevDateBegin, to: filterRevDateEnd, by: 'worker' });
 
