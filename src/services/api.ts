@@ -57,6 +57,7 @@ export interface PageParams {
     client?: string[];
     worker?: string[];
     service?: string[];
+    sort?: 'asc' | 'desc';       // by date; the server defaults to 'asc' (oldest first)
 }
 
 export async function fetchPage(name: CollectionName, params: PageParams): Promise<{ items: any[], total: number }> {
@@ -91,6 +92,20 @@ export async function fetchAggregate(params: AggregateParams): Promise<Aggregate
     if (!response.ok) throw new Error(`Failed to load report (${response.status})`);
     const json = await response.json();
     return json.rows || [];
+}
+
+export interface TopClientRow {
+    client: string;              // client id
+    total: number;               // amount paid, INCLUDING taxes
+    count: number;               // number of transactions
+}
+
+// Clients who spent the most (GET /reports/top-clients). No from/to = all time.
+export async function fetchTopClients(params: { from?: string, to?: string, limit?: number }): Promise<TopClientRow[]> {
+    const response = await apiFetch(`reports/top-clients${toQuery(params as any)}`);
+    if (!response.ok) throw new Error(`Failed to load top clients (${response.status})`);
+    const json = await response.json();
+    return json.clients || [];
 }
 
 /**

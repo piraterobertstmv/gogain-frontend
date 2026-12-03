@@ -100,7 +100,8 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
     // Server-side paging: only the current page is downloaded, filtered on the server.
     // It re-fetches automatically after any save/delete (see services/serverData.ts).
     const [page, setPage] = useState(0);
-    React.useEffect(() => { setPage(0); }, [subNavigation, filtersCenter, filtersClient, filtersWorker, filtersService]);
+    const [newestFirst, setNewestFirst] = useState(true); // table order by date
+    React.useEffect(() => { setPage(0); }, [subNavigation, filtersCenter, filtersClient, filtersWorker, filtersService, newestFirst]);
     const list = usePagedList(currentCollection, {
         page,
         limit: PAGE_SIZE,
@@ -108,6 +109,7 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
         client: filtersClient,
         worker: filtersWorker,
         service: filtersService,
+        sort: newestFirst ? 'desc' : 'asc',
     });
     const tableData = React.useMemo(() => ({ ...data, [currentCollection]: list.items }), [data, currentCollection, list.items]);
     const serverPaging = React.useMemo(
@@ -547,6 +549,22 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
                 </Button>
             )}
             
+            {/* Date order of the table (applies with or without filters) */}
+            <Button
+                onClick={() => setNewestFirst((v) => !v)}
+                title="Change the date order of the table"
+                style={{
+                    marginLeft: '10px',
+                    backgroundColor: "#FFFFFF",
+                    border: "1px solid #D95213",
+                    color: "#D95213",
+                    fontSize: '12px',
+                    padding: '4px 8px'
+                }}
+            >
+                {newestFirst ? 'Newest first ↓' : 'Oldest first ↑'}
+            </Button>
+
             {/* Spacer to push scroll button to the right with proper separation */}
             <div style={{ flex: 1 }}></div>
             

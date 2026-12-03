@@ -6,7 +6,7 @@
 // bumps after any transaction or cost is created, edited or deleted.
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { aggregateToEntries, AggregateParams, CollectionName, fetchAggregate, fetchPage, PageParams } from './api';
+import { aggregateToEntries, AggregateParams, CollectionName, fetchAggregate, fetchPage, fetchTopClients, PageParams, TopClientRow } from './api';
 
 export const TransactionsVersionContext = createContext(0);
 
@@ -47,6 +47,30 @@ export function usePagedList(collection: CollectionName, params: PageParams): { 
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [collection, key, version]);
+
+    return state;
+}
+
+// Top clients by amount spent (taxes included); `null` params = don't fetch
+export function useTopClients(params: { from?: string, to?: string, limit?: number } | null): { clients: TopClientRow[], loading: boolean, error: string | null } {
+    const version = useContext(TransactionsVersionContext);
+    const [state, setState] = useState<{ clients: TopClientRow[], loading: boolean, error: string | null }>({ clients: [], loading: params !== null, error: null });
+    const key = params ? JSON.stringify(params) : null;
+
+    useEffect(() => {
+        if (!params) {
+            setState({ clients: [], loading: false, error: null });
+            return;
+        }
+        let cancelled = false;
+        setState(prev => ({ ...prev, loading: true, error: null }));
+        fetchTopClients(params)
+            .then(clients => { if (!cancelled) setState({ clients, loading: false, error: null }); })
+            .catch(error => { if (!cancelled) setState({ clients: [], loading: false, error: error.message || 'Failed to load top clients' }); });
+        return () => { cancelled = true; };
+        // `key` captures every field of params
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [key, version]);
 
     return state;
 }
