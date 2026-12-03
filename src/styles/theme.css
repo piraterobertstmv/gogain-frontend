@@ -330,3 +330,4 @@
 .pt-filter-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pt-filter-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--pt-orange-soft); color: var(--pt-orange); border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 12px; font-weight: 600; }
 .pt-filter-tag button { border: none; background: rgba(217,82,19,.15); color: var(--pt-orange); border-radius: 50%; width: 18px; height: 18px; line-height: 1; cursor: pointer; font-size: 13px; padding: 0; }
+.pt-table-card th.pt-num, .pt-table-card td.pt-num { text-align: right !important; white-space: nowrap; }
