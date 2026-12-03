@@ -1,40 +1,29 @@
-import "./CenterDatasView.css"
 import { findNameWithId } from '../tools/tools';
 
-export function CenterDatasTable({value, name, data} : {value: any, name: any, data: any}) {
-    return (        
-    <div className="table-container">
-        <table>
-            <thead>
-            <tr>
-                <th style={{ textAlign: "center" }} className="highlight">{name === "all" ? "All" : findNameWithId(data, name, "center")}</th>
-                <th style={{ textAlign: "center" }}>Month</th>
-                <th style={{ textAlign: "center" }}>Accumulated</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr style={{borderBottom: "black solid 0.5px"}}>
-                <td style={{ fontWeight: "bold" }}>Revenue</td>
-                <td>{value.month.income}</td>
-                <td>{value.accumulated.income}</td>
-            </tr>
-            <tr style={{borderBottom: "black solid 0.5px"}}>
-                <td style={{ fontWeight: "bold" }}>Costs</td>
-                <td>{value.month.costs}</td>
-                <td>{value.accumulated.costs}</td>
-            </tr>
-            <tr style={{borderBottom: "black solid 0.5px"}}>
-                <td style={{ fontWeight: "bold" }}>Result</td>
-                <td style={value.month.profit > 0 ? { color: "#44B635" } : { color: "#D22727" }}>{value.month.profit}</td>
-                <td style={value.accumulated.profit > 0 ? { color: "#44B635" } : { color: "#D22727" }}>{value.accumulated.profit}</td>
-            </tr>
-            <tr>
-                <td style={{ fontWeight: "bold" }}>Margin</td>
-                <td>{value.month.margin}%</td>
-                <td>{value.accumulated.margin}%</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const pct = (v: any) => `${Number(v || 0).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}%`;
+
+// Month and accumulated figures of one center (or "all")
+export function CenterDatasTable({ value, name, data }: { value: any, name: any, data: any }) {
+    const resultCls = (v: number) => (v >= 0 ? 'pt-pos' : 'pt-neg');
+    return (
+        <div className="pt-kpi" style={{ background: '#fff', border: '1px solid #ECE7E3' }}>
+            <h3 style={{ marginBottom: 12 }}>{name === "all" ? "All" : findNameWithId(data, name, "center")}</h3>
+            <table className="pt-metric-table">
+                <thead>
+                    <tr><th></th><th>Month</th><th>Accumulated</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Revenue</td><td>{euro.format(value.month.income)}</td><td>{euro.format(value.accumulated.income)}</td></tr>
+                    <tr><td>Costs</td><td>{euro.format(value.month.costs)}</td><td>{euro.format(value.accumulated.costs)}</td></tr>
+                    <tr>
+                        <td>Result</td>
+                        <td className={resultCls(value.month.profit)}>{euro.format(value.month.profit)}</td>
+                        <td className={resultCls(value.accumulated.profit)}>{euro.format(value.accumulated.profit)}</td>
+                    </tr>
+                    <tr><td>Margin</td><td>{pct(value.month.margin)}</td><td>{pct(value.accumulated.margin)}</td></tr>
+                </tbody>
+            </table>
+        </div>
     )
 }

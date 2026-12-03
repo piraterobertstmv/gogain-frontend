@@ -4,6 +4,7 @@ import { useAggregateEntries } from '../services/serverData';
 import { FinancialTransaction } from "./dashboard/FinancialTransaction";
 import { RevenuePerEmploye } from './dashboard/RevenuePerEmploye';
 import { CenterDatasView } from './CenterDatasView'
+import { PageHeader, Segmented } from '../components/ui';
 
 import { useEffect, useState, useMemo } from 'react';
 
@@ -201,7 +202,6 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
     const filterRevDateBegin = formatDate(employeeYear, employeeMonthNumber, 1);
     const filterRevDateEnd = formatDate(employeeYear, employeeMonthNumber, new Date(employeeYear, employeeMonthNumber, 0).getDate());
 
-    const styleBut: string[] = ["1px solid #DEDEDE", "1px solid #D95213"];
 
     const differenceInDays = Math.abs(new Date(filterFinDateBegin).getTime() - new Date(filterFinDateEnd).getTime()) / (1000 * 60 * 60 * 24);
 
@@ -259,24 +259,29 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
         [dataFilteredPerEmp, revenuePerEmployeItems]
     );
 
-    return <>
-        <div>
-            <div style={{ padding: "3vw 3vw 0vw 3vw", display: "flex", justifyContent: "space-between"}}>
-                <span onClick={() => setIsGraphicView(true)} style={{ cursor: "pointer", whiteSpace: "nowrap", fontSize:"16px", backgroundColor: "#FFFFFF", border: styleBut[+(isGraphicView)], borderRadius: "8px", padding: "10px 15vw 10px 17vw"}}>Center Datas</span>
-                <span onClick={() => setIsGraphicView(false)}  style={{ cursor: "pointer", whiteSpace: "nowrap", fontSize:"16px", backgroundColor: "#FFFFFF", border: styleBut[+(!isGraphicView)], borderRadius: "8px", padding: "10px 17vw 10px 15vw"}}>Graphics</span>
-            </div>
-            {reportError && (
-                <div className="alert alert-danger" style={{ margin: "1vw 3vw" }}>Could not load report totals: {reportError}</div>
-            )}
-            {(isGraphicView) && (
+    return (
+        <div className="pt pt-page">
+            <PageHeader
+                title="Dashboard"
+                subtitle={isGraphicView ? 'Results per center and best clients' : 'Revenue, costs and results over time'}
+                actions={
+                    <Segmented
+                        large
+                        value={isGraphicView ? 'centers' : 'graphics'}
+                        onChange={(v) => setIsGraphicView(v === 'centers')}
+                        options={[{ value: 'graphics', label: 'Graphics' }, { value: 'centers', label: 'Center Datas' }]}
+                    />
+                }
+            />
+            {reportError && <div className="pt-alert pt-alert-red">Could not load report totals: {reportError}</div>}
+            {isGraphicView ? (
                 <CenterDatasView data={data} allTimeEntries={centerAllTimeAgg.entries} monthEntries={centerMonthAgg.entries}/>
-            )}
-            {(!isGraphicView) && (
-            <div>
-                <FinancialTransaction data={data} centers={financialCenters} dataFiltered={financialChartData} funcFilter={setFinancialTransItems} filterData={financialTransItems} dateBeg={filterFinDateBegin} dateEnd={filterFinDateEnd} setDateBeg={setFilterFinDateBegin} setDateEnd={setFilterFinDateEnd} isGraphicView={isFilterFinancal} setIsGraphicView={setIsFilterFinancal} idButtons={idButtons} setIdButtons={setIdButtons}/>
-                <RevenuePerEmploye data={data} employes={employes} dataFiltered={employeeChartData} funcFilter={setRevenuePerEmployeItems} filterData={revenuePerEmployeItems} month={employeeMonth} setMonth={setEmployeeMonth}/>
-            </div>
+            ) : (
+                <div className="pt-stack">
+                    <FinancialTransaction data={data} centers={financialCenters} dataFiltered={financialChartData} funcFilter={setFinancialTransItems} filterData={financialTransItems} dateBeg={filterFinDateBegin} dateEnd={filterFinDateEnd} setDateBeg={setFilterFinDateBegin} setDateEnd={setFilterFinDateEnd} isGraphicView={isFilterFinancal} setIsGraphicView={setIsFilterFinancal} idButtons={idButtons} setIdButtons={setIdButtons}/>
+                    <RevenuePerEmploye data={data} employes={employes} dataFiltered={employeeChartData} funcFilter={setRevenuePerEmployeItems} filterData={revenuePerEmployeItems} month={employeeMonth} setMonth={setEmployeeMonth}/>
+                </div>
             )}
         </div>
-    </>
+    )
 }

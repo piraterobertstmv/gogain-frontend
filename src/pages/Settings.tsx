@@ -1,4 +1,5 @@
-import './Settings.css'
+import { PageHeader } from '../components/ui';
+import { initials } from './patients/shared';
 import { useState } from 'react';
 
 export function Settings({ user } : { user: any }) {
@@ -21,7 +22,6 @@ export function Settings({ user } : { user: any }) {
         try {
             // Use environment variable for API URL instead of hardcoded localhost
             const apiUrl = import.meta.env.VITE_API_URL || 'https://gogain-backend.onrender.com/';
-            console.log('Settings: Using API URL for password change:', apiUrl);
             
             // Get authentication token
             const token = localStorage.getItem('authToken');
@@ -38,7 +38,6 @@ export function Settings({ user } : { user: any }) {
                 body: JSON.stringify({ password }),
             });
     
-            console.log('Password change response status:', response.status);
             
             if (!response.ok) {
                 const errorData = await response.json()
@@ -56,59 +55,55 @@ export function Settings({ user } : { user: any }) {
         }
     };
     
-    return <>
-        <div style={{display: "flex", alignItems: "flex-start", flexDirection: "column", marginTop: "1vw"}}>
-            <span style={{ margin: "0vw 0vw 0vw 2vw", color: "rgb(115, 106, 101)"}}>
-                Type your new password
-            </span>
-            <div style={{ marginLeft: "2vw", marginTop: "3vh", display: "flex" }}>
-                <input
-                    type={showPassword ? "text" : "password"}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="form-control"
-                    value={password}
-                />
-                <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    style={{
-                        marginLeft: "5px",
-                        padding: "5px 10px",
-                        cursor: "pointer",
-                        backgroundColor: "#007BFF",
-                        color: "#FFF",
-                        border: "none",
-                        borderRadius: "5px",
-                        width: "10vw"
-                    }}
-                >
-                    {showPassword ? "Hide" : "Show"}
-                </button>
-            </div>
-            
-            {message && (
-                <div 
-                    style={{ 
-                        marginLeft: "2vw", 
-                        marginTop: "2vh", 
-                        padding: "10px", 
-                        borderRadius: "5px",
-                        backgroundColor: message.type === 'success' ? '#d4edda' : '#f8d7da',
-                        color: message.type === 'success' ? '#155724' : '#721c24',
-                        border: `1px solid ${message.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`
-                    }}
-                >
-                    {message.text}
+    const name = `${user?.firstName || ''} ${user?.lastName || ''}`.trim();
+
+    return (
+        <div className="pt pt-page">
+            <PageHeader title="Settings" subtitle="Your account" />
+
+            <div className="pt-card">
+                <div className="pt-hero">
+                    <span className="pt-avatar pt-avatar-lg">{initials(user)}</span>
+                    <div className="pt-hero-main">
+                        <div className="pt-hero-name">{name || 'My account'}</div>
+                        <div className="pt-hero-contact">
+                            {user?.email && <span>✉️ {user.email}</span>}
+                            <span className={`pt-badge ${user?.isAdmin ? 'pt-badge-orange' : ''}`}>{user?.isAdmin ? 'Administrator' : 'Regular user'}</span>
+                        </div>
+                    </div>
                 </div>
-            )}
-            
-            <button 
-                className="logout-button" 
-                onClick={handleChangePassword}
-                disabled={isLoading}
-            >
-                {isLoading ? 'Changing password...' : 'Change password'}
-            </button>
+            </div>
+
+            <div className="pt-card">
+                <h2>Change password</h2>
+                <form onSubmit={handleChangePassword} style={{ maxWidth: 460 }}>
+                    <div className="pt-field">
+                        <label htmlFor="new-password">New password</label>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <input
+                                id="new-password"
+                                type={showPassword ? "text" : "password"}
+                                autoComplete="new-password"
+                                placeholder="At least 8 characters"
+                                onChange={(e) => setPassword(e.target.value)}
+                                value={password}
+                                style={{ flex: 1 }}
+                            />
+                            <button type="button" className="pt-btn pt-btn-ghost" onClick={() => setShowPassword(!showPassword)}>
+                                {showPassword ? "Hide" : "Show"}
+                            </button>
+                        </div>
+                    </div>
+                    {message && (
+                        <div className={`pt-alert ${message.type === 'success' ? '' : 'pt-alert-red'}`} style={message.type === 'success' ? { background: '#E9F7EF', color: '#1F7A45', border: '1px solid #C9EBD6', marginTop: 14, marginBottom: 0 } : { marginTop: 14, marginBottom: 0 }}>
+                            {message.text}
+                        </div>
+                    )}
+                    <button type="submit" className="pt-btn pt-btn-primary" style={{ marginTop: 16 }} disabled={isLoading || password.length === 0}>
+                        {isLoading ? 'Changing password…' : 'Change password'}
+                    </button>
+                </form>
+            </div>
         </div>
-    </>
+    )
 }
