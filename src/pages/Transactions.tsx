@@ -9,7 +9,7 @@ import { Toast, ToastContainer } from "react-bootstrap";
 import React from 'react';
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 import type { OnDataChange } from './Application';
-import { apiFetch, CollectionName, DataChange, fetchPage } from '../services/api';
+import { apiFetch, CollectionName, DataChange } from '../services/api';
 import { usePagedList } from '../services/serverData';
 
 // function toCamelCaseArray(names: string[]): string[] {
@@ -36,7 +36,8 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
 
-    const [subNavigation, setSubNavigation] = useState(0); // 0 = transactions, 1 = costs
+    // The page only lists transactions (the Costs tab was removed; bank expenses live in Cash Flow → Société Générale)
+    const subNavigation: number = 0;
     const currentCollection: CollectionName = subNavigation === 0 ? "transaction" : "costTransactions";
 
     // Called when a form closes; `change` is only set after a successful save/delete,
@@ -46,16 +47,9 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
         if (change) onDataChange(currentCollection, change);
     }, [onDataChange, currentCollection])
 
-    const subNavigationNames: string[] = [
-        "Transactions",
-        "Costs"
-    ];
-
     // Filter available options based on user permissions
     const isAdmin = user?.isAdmin === true;
     
-    // Filter sub-navigation based on user permissions - only admins can see Costs
-    const filteredSubNavigationNames = isAdmin ? subNavigationNames : ["Transactions"];
     const userCenterIds: string[] = user?.centers || NO_COLUMN_FILTERS; // stable fallback (a new [] each render would loop the filter effect)
     
     // Determine user's permission level
@@ -226,40 +220,6 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
     }
 
     const [showBatchModal, setShowBatchModal] = useState(false);
-    const [pdfImportStatus, setPdfImportStatus] = useState<string | null>(null);
-    const [isPollingForImports, setIsPollingForImports] = useState(false);
-    
-    // Center selection for PDF import
-    const [selectedCenterId, setSelectedCenterId] = useState<string>('');
-    
-    // Helper function to get available centers for the current user
-    const getUserAvailableCenters = () => {
-        if (!data?.center || !Array.isArray(data.center)) return [];
-        
-        if (user?.isAdmin) {
-            return data.center;
-        } else {
-            // Filter centers based on user's assigned centers
-            return data.center.filter((center: any) => 
-                user?.centers?.includes(center._id)
-            );
-        }
-    };
-    
-    // Auto-select center if user has only one center available
-    React.useEffect(() => {
-        const availableCenters = getUserAvailableCenters();
-        if (availableCenters.length === 1 && !selectedCenterId) {
-            setSelectedCenterId(availableCenters[0]._id);
-        }
-    }, [data?.center, user?.centers, selectedCenterId]);
-    
-    // Prevent regular users from accessing costs tab
-    React.useEffect(() => {
-        if (!isAdmin && subNavigation === 1) {
-            setSubNavigation(0); // Force back to transactions tab
-        }
-    }, [isAdmin, subNavigation]);
 
 
     // `change` is only set when the batch was saved
@@ -268,104 +228,6 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
         if (change) onDataChange("transaction", change);
     };
 
-    // PDF import polling: the interval lives in a ref so it can be cleared on unmount.
-    // It asks the server how many cost transactions exist (a 1-row page) instead of
-    // downloading them.
-    const pollRef = React.useRef<number | null>(null);
-    React.useEffect(() => () => { if (pollRef.current) window.clearInterval(pollRef.current); }, []);
-    const countCosts = async () => (await fetchPage('costTransactions', { page: 0, limit: 1 })).total;
-
-    // Handle PDF import by opening external PDF extractor with JWT token
-    const handlePdfImport = () => {
-        try {
-            // Get the JWT token from localStorage
-            const authToken = localStorage.getItem('authToken');
-            
-            if (!authToken) {
-                console.error('No auth token found');
-                alert('Authentication required. Please log in again.');
-                return;
-            }
-
-            // Get available centers and validate selection
-            const availableCenters = getUserAvailableCenters();
-            let centerToUse = selectedCenterId;
-            
-            // Auto-select if only one center available
-            if (!centerToUse && availableCenters.length === 1) {
-                centerToUse = availableCenters[0]._id;
-                setSelectedCenterId(centerToUse);
-            }
-            
-            // Require center selection for multi-center users
-            if (!centerToUse && availableCenters.length > 1) {
-                alert('Please select a center before importing PDF transactions.');
-                return;
-            }
-            
-            // If no centers available, show error
-            if (!centerToUse) {
-                alert('No centers available for PDF import. Please contact your administrator.');
-                return;
-            }
-
-            // PDF imports are saved as cost transactions, so watch that collection
-            const countBeforePromise = countCosts().catch(() => null);
-
-            // Construct the PDF extractor URL with center selection
-            const backendUrl = 'https://gogain-backend.onrender.com';
-            const pdfExtractorUrl = `https://pdf-expense-tracker.vercel.app/expense-tracker.html?token=${encodeURIComponent(authToken)}&backend=${encodeURIComponent(backendUrl)}&center=${encodeURIComponent(centerToUse)}`;
-            
-            // Open in new tab
-            const newWindow = window.open(pdfExtractorUrl, '_blank');
-            
-            if (!newWindow) {
-                alert('Please allow pop-ups for this site to use the PDF import feature.');
-                return;
-            }
-
-            // Start polling for new transactions
-            setPdfImportStatus('PDF extractor opened. Waiting for import...');
-            setIsPollingForImports(true);
-            
-            // Poll every 5 seconds for up to 5 minutes, re-downloading only the cost
-            // transactions (previously: all 7 collections every 3 seconds).
-            if (pollRef.current) window.clearInterval(pollRef.current);
-            let pollCount = 0;
-            const maxPolls = 60;
-
-            pollRef.current = window.setInterval(async () => {
-                pollCount++;
-
-                const countBefore = await countBeforePromise;
-                const countNow = await countCosts().catch(() => null);
-                if (countBefore !== null && countNow !== null && countNow > countBefore) {
-                    onDataChange("costTransactions");
-                    if (pollRef.current) window.clearInterval(pollRef.current);
-                    pollRef.current = null;
-                    setIsPollingForImports(false);
-                    setPdfImportStatus(`Successfully imported ${countNow - countBefore} cost(s) from PDF!`);
-                    setTimeout(() => setPdfImportStatus(null), 5000);
-                    return;
-                }
-
-                if (pollCount >= maxPolls) {
-                    if (pollRef.current) window.clearInterval(pollRef.current);
-                    pollRef.current = null;
-                    setIsPollingForImports(false);
-                    setPdfImportStatus(null);
-                    return;
-                }
-
-            }, 5000);
-
-        } catch (error) {
-            console.error('Error opening PDF extractor:', error);
-            alert('Failed to open PDF extractor. Please try again.');
-            setIsPollingForImports(false);
-            setPdfImportStatus(null);
-        }
-    };
 
     // Floating scroll buttons state
     const [showScrollUp, setShowScrollUp] = useState(false);
@@ -425,34 +287,11 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
                 >
                     {isDeleting ? 'Deleting…' : `Delete${deleteLines.length > 0 ? ` (${deleteLines.length})` : ''}`}
                 </button>
-                {isAdmin && (
-                    <>
-                        {getUserAvailableCenters().length > 1 && (
-                            <select className="pt-input" value={selectedCenterId} onChange={(e) => setSelectedCenterId(e.target.value)} aria-label="Center for PDF import">
-                                <option value="">Center for PDF import…</option>
-                                {getUserAvailableCenters().map((center: any) => (
-                                    <option key={center._id} value={center._id}>{center.name}</option>
-                                ))}
-                            </select>
-                        )}
-                        <button className="pt-btn pt-btn-ghost" onClick={handlePdfImport}>
-                            Import from PDF
-                            {getUserAvailableCenters().length === 1 && <span className="pt-muted" style={{ fontSize: 12 }}>({getUserAvailableCenters()[0]?.name})</span>}
-                        </button>
-                    </>
-                )}
                 <button className="pt-btn pt-btn-soft" onClick={() => setShowBatchModal(true)}>Add multiple</button>
                 <button className="pt-btn pt-btn-primary" onClick={handleShow}>+ New {isCosts ? 'cost' : 'transaction'}</button>
             </>}
         />
 
-        <div className="pt-tabs" role="tablist">
-            {filteredSubNavigationNames.map((name, index) => (
-                <button key={name} role="tab" aria-selected={subNavigation === index} className={`pt-tab${subNavigation === index ? ' active' : ''}`} onClick={() => setSubNavigation(index)}>
-                    {name}
-                </button>
-            ))}
-        </div>
 
         {canFilter && (
             <div className="pt-card" style={{ marginBottom: 18 }}>
@@ -503,33 +342,6 @@ export function Transactions({ data, onDataChange, user } : { data: any, onDataC
                 </Toast.Body>
             </Toast>
             
-            {/* PDF Import Status Toast */}
-            <Toast 
-                show={!!pdfImportStatus} 
-                onClose={() => setPdfImportStatus(null)} 
-                delay={isPollingForImports ? 0 : 5000} 
-                autohide={!isPollingForImports}
-                bg={pdfImportStatus?.includes('Successfully') ? 'success' : 'info'}
-            >
-                <Toast.Header>
-                    <strong className="me-auto">
-                        {isPollingForImports ? (
-                            <>
-                                <i className="fas fa-spinner fa-spin me-2"></i>
-                                PDF Import
-                            </>
-                        ) : (
-                            <>
-                                <i className="fas fa-check-circle me-2"></i>
-                                PDF Import Success
-                            </>
-                        )}
-                    </strong>
-                </Toast.Header>
-                <Toast.Body className={pdfImportStatus?.includes('Successfully') ? '' : 'text-white'}>
-                    {pdfImportStatus}
-                </Toast.Body>
-            </Toast>
         </ToastContainer>
 
         <Modal show={show} onHide={() => handleClose()} className="pt-modal" centered>

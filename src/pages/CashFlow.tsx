@@ -11,6 +11,7 @@ import { useAggregateEntries } from '../services/serverData';
 import { CashFlowSummary } from './cashflow/CashFlowSummary';
 import { CashFlowCharts } from './cashflow/CashFlowCharts';
 import { CashFlowTrends } from './cashflow/CashFlowTrends';
+import { SocieteGenerale } from './cashflow/SocieteGenerale';
 
 import { useState, useMemo, useEffect } from 'react';
 
@@ -74,6 +75,7 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
 
     // View toggle
     const [isGraphicView, setIsGraphicView] = useState<boolean>(false);
+    const [isSgView, setIsSgView] = useState<boolean>(false); // "Société Générale" bank statements tab
 
     // The summary's "This month" / "This year" buttons now actually set the date range
     useEffect(() => {
@@ -132,12 +134,12 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
                     marginBottom: "20px"
                 }}>
                     <button
-                        onClick={() => setIsGraphicView(false)}
+                        onClick={() => { setIsGraphicView(false); setIsSgView(false); }}
                         style={{
                             padding: "10px 20px",
                             marginRight: "10px",
-                            backgroundColor: !isGraphicView ? "#D95213" : "#FFFFFF",
-                            color: !isGraphicView ? "#FFFFFF" : "#D95213",
+                            backgroundColor: !isGraphicView && !isSgView ? "#D95213" : "#FFFFFF",
+                            color: !isGraphicView && !isSgView ? "#FFFFFF" : "#D95213",
                             border: "2px solid #D95213",
                             borderRadius: "6px",
                             cursor: "pointer",
@@ -150,11 +152,12 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
                         📊 Financial Tables
                     </button>
                     <button
-                        onClick={() => setIsGraphicView(true)}
+                        onClick={() => { setIsGraphicView(true); setIsSgView(false); }}
                         style={{
                             padding: "10px 20px",
-                            backgroundColor: isGraphicView ? "#D95213" : "#FFFFFF",
-                            color: isGraphicView ? "#FFFFFF" : "#D95213",
+                            marginRight: "10px",
+                            backgroundColor: isGraphicView && !isSgView ? "#D95213" : "#FFFFFF",
+                            color: isGraphicView && !isSgView ? "#FFFFFF" : "#D95213",
                             border: "2px solid #D95213",
                             borderRadius: "6px",
                             cursor: "pointer",
@@ -166,9 +169,27 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
                     >
                         📈 Charts & Graphs
                     </button>
+                    <button
+                        onClick={() => setIsSgView(true)}
+                        style={{
+                            padding: "10px 20px",
+                            backgroundColor: isSgView ? "#D95213" : "#FFFFFF",
+                            color: isSgView ? "#FFFFFF" : "#D95213",
+                            border: "2px solid #D95213",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                            fontWeight: "bold",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px"
+                        }}
+                    >
+                        🏦 Société Générale
+                    </button>
                 </div>
             </div>
 
+            {isSgView ? <SocieteGenerale /> : (
             <div className="dashboard-content">
                 {reportError && (
                     <div className="alert alert-danger" style={{ margin: "1vw 3vw" }}>Could not load report totals: {reportError}</div>
@@ -216,6 +237,7 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
                     </div>
                 )}
             </div>
+            )}
         </div>
     );
 }
