@@ -180,3 +180,25 @@ export const ACTIVITY_LEVELS = [
 ];
 
 export const FILE_CATEGORIES = ['X-ray', 'MRI', 'CT scan', 'Ultrasound', 'Medical report', 'Prescription', 'Photo', 'Other'];
+
+// ---- Dictation ----
+// The recording is sent once for transcription; the server keeps it in memory only and discards it.
+export interface DictatedSession {
+    reason?: string; subjective?: string; objective?: string; diagnosis?: string; treatmentNotes?: string;
+    notes?: string; homeExercises?: string; plan?: string;
+    treatments?: string[]; painTypes?: string[]; painLevel?: number; evolution?: 'better' | 'same' | 'worse';
+}
+
+export async function transcribeAudio(audio: Blob, mode: 'field' | 'session'): Promise<{ text: string, fields?: DictatedSession }> {
+    const ext = audio.type.includes('mp4') ? 'mp4' : audio.type.includes('ogg') ? 'ogg' : 'webm';
+    const form = new FormData();
+    form.append('mode', mode);
+    form.append('audio', audio, `dictation.${ext}`);
+    const token = localStorage.getItem('authToken');
+    const response = await fetch(`${API_URL}patients/transcribe`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: form,
+    }).then(handleUnauthorized);
+    return json(response, 'Transcription');
+}
