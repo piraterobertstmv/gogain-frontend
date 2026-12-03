@@ -233,8 +233,26 @@ export function DatabaseForm({ columnName, data, defaultValue, closePopupFunc, u
         return false
     }
 
+    // Reactivate a deactivated user (admins)
+    async function reactivateUser() {
+        try {
+            const response = await apiFetch(`users/${defaultValue._id}`, { method: 'PATCH', body: JSON.stringify({ active: true }) });
+            const body = await response.json().catch(() => ({}))
+            if (!response.ok) throw new Error(body.message || 'Could not reactivate')
+            closePopupFunc({ upserted: body.updatedUser || [{ ...defaultValue, active: true }] })
+        } catch (error: any) {
+            alert(`Failed to reactivate: ${error.message || 'Unknown error'}`);
+        }
+    }
+
     async function deleteDataCurrentRow() {
         const colNameDb: string = API_ENDPOINTS[columnName] ?? columnName
+
+        if (columnName === 'users' && !window.confirm(
+            `Delete ${defaultValue.firstName || ''} ${defaultValue.lastName || ''}?\n\n` +
+            'If this user has transactions, costs or patient sessions, the account is deactivated instead: ' +
+            'their name stays on their records, but they can no longer log in. You can reactivate them later.'
+        )) return
 
         const fetchData = async () => {
             try {
@@ -244,6 +262,13 @@ export function DatabaseForm({ columnName, data, defaultValue, closePopupFunc, u
                     const errorData = await response.json().catch(() => ({ message: response.statusText }));
                     console.error('Server error:', errorData);
                     throw new Error(errorData.message || 'Network response was not ok');
+                }
+                const body = await response.json().catch(() => ({}))
+                if (body?.deactivated && body.user) {
+                    const h = body.history || {}
+                    alert(`${defaultValue.firstName || 'This user'} has history (${h.transactions || 0} transactions, ${h.costs || 0} costs, ${h.sessions || 0} patient sessions), so the account was deactivated instead of deleted.`)
+                    closePopupFunc({ upserted: [body.user] })
+                    return
                 }
                 closePopupFunc({ deletedIds: [defaultValue._id] })
             } catch (error: any) {
@@ -450,6 +475,10 @@ export function DatabaseForm({ columnName, data, defaultValue, closePopupFunc, u
             <Modal.Footer>
                 {(defaultValue === null) ? (
                     <span></span>
+                ) : (columnName === 'users' && defaultValue?.active === false) ? (
+                    <Button variant='secondary' onClick={reactivateUser} style={{ backgroundColor: "#E9F7EF", border: "solid 0.5px #C9EBD6", color: "#1F7A45" }}>
+                        Reactivate
+                    </Button>
                 ) : (
                     <Button variant='secondary' onClick={deleteDataCurrentRow} style={{ backgroundColor: "#FDF4EF", border: "solid 0.5px rgba(218, 82, 20, 0.24)", color: "#DA5214"}} className="btn btn-danger">
                         Delete

@@ -117,7 +117,7 @@ export function SessionForm({ clientId, session, previous, data, user, onClose, 
                             <label htmlFor="s-worker">Practitioner</label>
                             <select id="s-worker" value={form.worker || ''} onChange={(e) => set('worker', e.target.value)}>
                                 <option value="">—</option>
-                                {users.map((u) => <option key={u._id} value={u._id}>{`${u.firstName || ''} ${u.lastName || ''}`.trim()}</option>)}
+                                {users.filter((u) => u.active !== false || u._id === form.worker).map((u) => <option key={u._id} value={u._id}>{`${u.firstName || ''} ${u.lastName || ''}`.trim()}</option>)}
                             </select>
                         </div>
                         <div className="pt-field pt-field-wide">

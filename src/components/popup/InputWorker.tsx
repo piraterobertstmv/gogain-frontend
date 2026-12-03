@@ -3,7 +3,8 @@ import { formatString } from '../../tools/tools';
 
 export function InputWorker({ name, addOrModifyValueInBodyApi, data, defaultValue, errorValue, user } : { name: string, addOrModifyValueInBodyApi: any, data: any, defaultValue: string, errorValue: string, user: any }) {
     const [worker, setWorker] = useState(user.isAdmin ? defaultValue : user._id)
-    const workersAvailable: object[] = data.users
+    // Deactivated users can't be chosen for new entries (but stay selected on existing ones)
+    const workersAvailable: object[] = (data.users || []).filter((w: any) => w.active !== false || w._id === defaultValue)
 
     return <>
         <div className="mb-3">
