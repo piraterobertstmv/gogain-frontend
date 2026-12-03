@@ -17,7 +17,7 @@ function getAllColNames(dataChart: any) {
 
 export function CustomLineChart({ dataChart, employes, data, colName } : { dataChart: any, employes: string[], data: any, colName: string }) {
     const colNames: string[] = getAllColNames(dataChart)
-    const colors = ["FF9D70", "FFDDCD", "E5AB90", "CA7852", "202864", "5461C7", "6CBDFF", "5396D4"]
+    const colors = ["DA5214", "3B6FD0", "2E8B57", "9B51B0", "B07D12", "D0437F", "0F95A8", "6B8E23"]
 
     const employesNames: string[] = []
     for (let i = 0; i < employes.length; i++) {

@@ -141,7 +141,7 @@ export function SocieteGenerale() {
                     tabIndex={0}
                     style={{ padding: 40 }}
                 >
-                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#D95213" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#DA5214" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>
                     <div style={{ fontWeight: 700, marginTop: 10, fontSize: 16 }}>{phase === 'reading' ? `Reading and categorising ${fileName}…` : 'Drop a Société Générale statement here or click to choose'}</div>
                     <div className="pt-muted pt-small" style={{ marginTop: 4 }}>PDF "Relevé de compte" · Débit = expense, Crédit = income · nothing is saved until you click Import</div>
                 </div>

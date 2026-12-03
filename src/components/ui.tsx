@@ -42,7 +42,7 @@ export function ToggleChips({ items, selected, onToggle, onToggleAll }: {
     return (
         <div className="pt-chips">
             <button type="button" className={`pt-dot-chip${all ? ' active' : ''}`} onClick={onToggleAll} aria-pressed={all}>
-                <span className="dot" style={{ background: all ? '#2B2522' : undefined }} />All
+                <span className="dot" style={{ background: all ? '#141414' : undefined }} />All
             </button>
             {items.map((item) => {
                 const on = selected.includes(item.id);

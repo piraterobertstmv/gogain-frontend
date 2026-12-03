@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { COST_COLOR, FinanceComboChart, NET_COLOR, REVENUE_COLOR } from '../../components/graphics/FinanceCharts';
 import { BankCategories, BankMovement, BankStatementInfo, deleteMovement, deleteStatement, fetchBankCategories, fetchBankMovements, updateMovementCategory } from '../../services/bank';
 import { Segmented } from '../../components/ui';
 
 // Chart colours (validated: colour-blind separation + contrast): income green, expense GoGain orange
-const INCOME = '#2E8B57';
-const EXPENSE = '#D95213';
-const INK = '#2B2522';
+const INCOME = REVENUE_COLOR;
+const EXPENSE = COST_COLOR;
+const INK = NET_COLOR;
 
 const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const euro0 = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -43,14 +44,14 @@ function breakdown(list: BankMovement[], max = 8) {
 
 function CategoryChart({ title, data, color, total }: { title: string, data: { name: string, value: number }[], color: string, total: number }) {
     return (
-        <div className="pt-card" style={{ flex: 1, minWidth: 340 }}>
+        <div className="pt-card" style={{ flex: 1, minWidth: 340, marginTop: 0 }}>
             <div className="pt-card-head"><h2>{title}</h2><span className="pt-muted pt-small">{euro0.format(total)}</span></div>
             {data.length === 0 ? <div className="pt-muted pt-small">Nothing in this period.</div> : (
                 <ResponsiveContainer width="100%" height={Math.max(140, data.length * 34 + 20)}>
                     <BarChart data={data} layout="vertical" margin={{ top: 0, right: 90, bottom: 0, left: 0 }}>
                         <XAxis type="number" hide />
                         <YAxis type="category" dataKey="name" width={170} fontSize={12} tickLine={false} axisLine={false} />
-                        <Tooltip formatter={(v: any) => [euro.format(Number(v)), 'Total']} cursor={{ fill: '#F7F4F2' }} />
+                        <Tooltip formatter={(v: any) => [euro.format(Number(v)), 'Total']} cursor={{ fill: '#F5F5F4' }} />
                         <Bar dataKey="value" fill={color} radius={[0, 4, 4, 0]} barSize={18}>
                             <LabelList dataKey="value" position="right" formatter={(v: any) => euro0.format(Number(v))} fontSize={11} fill={INK} stroke="none" />
                         </Bar>
@@ -183,18 +184,11 @@ export function SgOverview({ version, onImport }: { version: number, onImport: (
             <div className="pt-card">
                 <div className="pt-card-head"><h2>Income vs expenses per month</h2><span className="pt-muted pt-small">Net = income − expenses</span></div>
                 {monthly.length === 0 ? <div className="pt-muted pt-small">Nothing in this period.</div> : (
-                    <ResponsiveContainer width="100%" height={320}>
-                        <ComposedChart data={monthly} margin={{ top: 10, right: 16, bottom: 0, left: 8 }} barGap={2}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECE7E3" />
-                            <XAxis dataKey="month" fontSize={12} tickLine={false} />
-                            <YAxis tickFormatter={(v) => euro0.format(v)} fontSize={11} width={84} tickLine={false} axisLine={false} />
-                            <Tooltip formatter={(v: any, name: any) => [euro.format(Number(v)), name]} cursor={{ fill: '#F7F4F2' }} />
-                            <Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} />
-                            <Bar dataKey="Income" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={44} />
-                            <Bar dataKey="Expenses" fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={44} />
-                            <Line dataKey="Net" stroke={INK} strokeWidth={2} dot={{ r: 4, fill: INK, stroke: '#fff', strokeWidth: 2 }} />
-                        </ComposedChart>
-                    </ResponsiveContainer>
+                    <FinanceComboChart
+                        data={monthly.map((m) => ({ name: m.month, revenues: m.Income, costs: m.Expenses, netProfit: m.Net }))}
+                        labels={{ revenues: 'Income', costs: 'Expenses', netProfit: 'Net' }}
+                        height={320}
+                    />
                 )}
             </div>
 
@@ -260,7 +254,7 @@ export function SgOverview({ version, onImport }: { version: number, onImport: (
 
             <div className="pt-card">
                 <div className="pt-card-head"><h2>Imported statements</h2><span className="pt-muted pt-small">{statements.length}</span></div>
-                <div className="pt-table-card" style={{ boxShadow: 'none', border: '1px solid #ECE7E3' }}>
+                <div className="pt-table-card" style={{ boxShadow: 'none', border: '1px solid #E7E7E6' }}>
                     <table>
                         <thead><tr><th>Period</th><th>File</th><th className="pt-num">Closing balance</th><th className="pt-num">Movements</th><th>Imported</th><th></th></tr></thead>
                         <tbody>

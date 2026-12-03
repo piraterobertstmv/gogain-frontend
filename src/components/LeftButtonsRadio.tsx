@@ -22,12 +22,12 @@ export function LeftButtonsRadio({ buttonsName, activeName, onSelect, setUser }:
         className="p-4" 
         role="group"
         aria-label="Basic radio toggle button group"
-        style={{ backgroundColor: "#FFFFFF", flexDirection: "column", display: "flex", justifyContent: "space-between", height: "90vh" }}
+        style={{ backgroundColor: "#FFFFFF", borderRight: "1px solid #E7E7E6", flexDirection: "column", display: "flex", justifyContent: "space-between", height: "100%" }}
     >
         <div>
         {buttonsName.map((buttonName: string, index: number) => {
             const active = buttonName === activeName;
-            const stroke = active ? "#D95213" : "#736A65";
+            const stroke = active ? "#DA5214" : "#484847";
             return (
             <div key={buttonName} onClick={() => onSelect(buttonName)} className="p-2">
                 <input 
@@ -42,7 +42,7 @@ export function LeftButtonsRadio({ buttonsName, activeName, onSelect, setUser }:
                 <label 
                     className="btn"
                     htmlFor={`btnradioLeft${index}`}
-                    style={active ? { backgroundColor: "#FFDAC9", color: "#D95213", border: "none", display: "inlineFlex", whiteSpace: "nowrap", fontWeight: "600" } : { backgroundColor: "transparent", color: "#736A65", border: "none", display: "inlineFlex", whiteSpace: "nowrap", fontWeight: "600" }}
+                    style={active ? { backgroundColor: "#FBE3D6", color: "#DA5214", border: "none", display: "inlineFlex", whiteSpace: "nowrap", fontWeight: "600" } : { backgroundColor: "transparent", color: "#484847", border: "none", display: "inlineFlex", whiteSpace: "nowrap", fontWeight: "600" }}
                 >
                     <svg width="24" height="24" className="p-1" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         {buttonName === "Dashboard" && (
@@ -79,7 +79,7 @@ export function LeftButtonsRadio({ buttonsName, activeName, onSelect, setUser }:
         <div>
         <button className="logout-button-left" onClick={handleLogout}>
             <svg style={{ marginRight: "1vw" }} width="22" height="20" viewBox="0 0 22 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M14.2199 18.3999L17.9258 18.3999C18.4874 18.3999 19.0261 18.1787 19.4232 17.7848C19.8203 17.391 20.0435 16.8569 20.0435 16.2999L20.0435 3.6999C20.0435 3.14295 19.8203 2.60881 19.4232 2.21498C19.0261 1.82115 18.4874 1.5999 17.9258 1.5999L14.2199 1.5999M13.9567 9.9999L1.95674 9.9999M1.95674 9.9999L6.54189 14.7999M1.95674 9.9999L6.54189 5.1999" stroke="#D95213" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M14.2199 18.3999L17.9258 18.3999C18.4874 18.3999 19.0261 18.1787 19.4232 17.7848C19.8203 17.391 20.0435 16.8569 20.0435 16.2999L20.0435 3.6999C20.0435 3.14295 19.8203 2.60881 19.4232 2.21498C19.0261 1.82115 18.4874 1.5999 17.9258 1.5999L14.2199 1.5999M13.9567 9.9999L1.95674 9.9999M1.95674 9.9999L6.54189 14.7999M1.95674 9.9999L6.54189 5.1999" stroke="#DA5214" strokeWidth="2" strokeLinecap="round"/>
             </svg>
             <span>
                 Logout

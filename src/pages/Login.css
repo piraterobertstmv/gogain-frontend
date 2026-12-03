@@ -49,7 +49,7 @@ label {
 input {
     padding: 10px;
     margin-bottom: 1vh;
-    border: 1px solid #DEDEDE;
+    border: 1px solid #E7E7E6;
     border-radius: 5px;
     font-size: 16px;
     width: 100%;
@@ -64,7 +64,7 @@ input {
 }
 
 .login-button {
-    background-color: #D95213;
+    background-color: #DA5214;
     color: #FFFFFF;
     padding: 12px;
     font-size: 16px;
@@ -75,7 +75,7 @@ input {
 }
 
 .login-button:hover {
-    background-color: #e0553e;
+    background-color: #B8440F;
 }
 
 /* Right Side (Image) */

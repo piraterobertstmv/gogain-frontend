@@ -113,7 +113,7 @@ export function Patients({ data, user }: { data: any, user: any }) {
 
             {results.length === 0 ? (
                 <div className="pt-card pt-empty">
-                    <div style={{ fontSize: 17, fontWeight: 600, color: '#2B2522' }}>No patients found</div>
+                    <div style={{ fontSize: 17, fontWeight: 600, color: '#141414' }}>No patients found</div>
                     <div style={{ marginTop: 6 }}>Try another name, email or phone number. New clients are created from <b>Set up</b>.</div>
                 </div>
             ) : (
@@ -133,7 +133,7 @@ export function Patients({ data, user }: { data: any, user: any }) {
                                             {s?.lastPain !== undefined && s?.lastPain !== null ? <PainBadge level={s.lastPain} /> : null}
                                         </div>
                                     </span>
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B9AFA9" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8A8A6" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>
                                 </button>
                             );
                         })}

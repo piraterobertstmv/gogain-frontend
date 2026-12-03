@@ -73,7 +73,7 @@ export function TopClients({ data }: { data: any }) {
                 <span className="pt-muted pt-small">{tab === 'historical' ? 'All time' : monthLabel(month)} · amounts including taxes</span>
             </div>
 
-            <div className="pt-table-card" style={{ boxShadow: 'none', border: '1px solid #ECE7E3' }}>
+            <div className="pt-table-card" style={{ boxShadow: 'none', border: '1px solid #E7E7E6' }}>
                 {error ? (
                     <div className="alert alert-danger" style={{ margin: "1vw" }}>Could not load top clients: {error}</div>
                 ) : (
@@ -88,13 +88,13 @@ export function TopClients({ data }: { data: any }) {
                         </thead>
                         <tbody>
                             {loading && clients.length === 0 ? (
-                                <tr><td colSpan={4} style={{ color: "rgb(115, 106, 101)" }}>Loading…</td></tr>
+                                <tr><td colSpan={4} style={{ color: "#484847" }}>Loading…</td></tr>
                             ) : clients.length === 0 ? (
-                                <tr><td colSpan={4} style={{ color: "rgb(115, 106, 101)" }}>No client revenue {tab === 'month' ? `in ${monthLabel(month)}` : 'yet'}.</td></tr>
+                                <tr><td colSpan={4} style={{ color: "#484847" }}>No client revenue {tab === 'month' ? `in ${monthLabel(month)}` : 'yet'}.</td></tr>
                             ) : clients.map((row, index) => (
                                 <tr key={row.client} onClick={() => openClient(row)} title="Show client details" style={{ opacity: loading ? 0.5 : 1, cursor: "pointer" }}>
                                     <td className="highlight">{index + 1}</td>
-                                    <td style={{ color: "#D95213", fontWeight: 600 }}>{findNameWithId(data, row.client, "client") || row.client}</td>
+                                    <td style={{ color: "#DA5214", fontWeight: 600 }}>{findNameWithId(data, row.client, "client") || row.client}</td>
                                     <td>{row.count}</td>
                                     <td className="highlight">{euro.format(row.total)}</td>
                                 </tr>
@@ -112,7 +112,7 @@ export function TopClients({ data }: { data: any }) {
                 </Modal.Header>
                 <Modal.Body>
                     {selected && !selected.client ? (
-                        <div style={{ color: "rgb(115, 106, 101)" }}>This client's details could not be found.</div>
+                        <div style={{ color: "#484847" }}>This client's details could not be found.</div>
                     ) : selected && (
                         <table style={{ width: "100%" }}>
                             <tbody>
@@ -131,7 +131,7 @@ export function TopClients({ data }: { data: any }) {
                                     ["Visits", selected.row.count],
                                 ] as [string, any][]).map(([label, value]) => (
                                     <tr key={label}>
-                                        <td style={{ textAlign: "left", padding: "8px 10px", color: "rgb(115, 106, 101)", width: "45%" }}>{label}</td>
+                                        <td style={{ textAlign: "left", padding: "8px 10px", color: "#484847", width: "45%" }}>{label}</td>
                                         <td style={{ textAlign: "left", padding: "8px 10px" }}>{value === undefined || value === null || value === "" ? "—" : value}</td>
                                     </tr>
                                 ))}

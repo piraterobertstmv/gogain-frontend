@@ -5,7 +5,7 @@ import { Segmented, ToggleChips } from '../../components/ui';
 import goGain from '../../assets/Logo.png';
 
 // Same palette as the chart series (index = position of the center in `centers`)
-const COLORS = ["FF9D70", "FFDDCD", "E5AB90", "CA7852", "202864", "5461C7", "6CBDFF", "5396D4"]
+const COLORS = ["DA5214", "3B6FD0", "2E8B57", "9B51B0", "B07D12", "D0437F", "0F95A8", "6B8E23"]
 
 export function FinancialTransaction({ data, centers, dataFiltered, funcFilter, filterData, dateBeg, dateEnd, setDateBeg, setDateEnd, isGraphicView, setIsGraphicView, idButtons, setIdButtons } : { data: any, centers: string[], dataFiltered: any, funcFilter: any, filterData: any, dateBeg: any, dateEnd: any, setDateBeg: any, setDateEnd: any, isGraphicView: any, setIsGraphicView: any, idButtons: any, setIdButtons: any }) {
     // `centers` = the centers this chart may show (passed by the Dashboard); `filterData` = the ticked ones

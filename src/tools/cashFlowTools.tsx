@@ -94,7 +94,9 @@ function breakdown(entries: any[], nameOf: (entry: any) => string) {
 // Cost category breakdown for pie charts (cost categories, falling back to service names)
 export function getCostCategoryBreakdown(costs: any[], data: any) {
     return breakdown(costs, entry =>
-        findNameWithId(data, entry.service, 'costs') || findNameWithId(data, entry.service, 'service')
+        findNameWithId(data, entry.service, 'costs') || findNameWithId(data, entry.service, 'service') ||
+        // Société Générale expenses carry their category name instead of an id
+        (typeof entry.service === 'string' && !/^[a-f0-9]{24}$/i.test(entry.service) ? entry.service : '')
     );
 }
 
@@ -113,7 +115,8 @@ export function applyFiltersToTransactions(revenues: any[], costs: any[], filter
     const keep = (entry: any) =>
         isInRange(entry, bounds) &&
         (!centerSet || centerSet.has(entry.center)) &&
-        (!employeeSet || employeeSet.has(entry.worker));
+        // entries without a worker (Société Générale bank expenses) are always kept
+        (!employeeSet || !entry.worker || employeeSet.has(entry.worker));
 
     return {
         filteredTransactions: revenues.filter(keep),
