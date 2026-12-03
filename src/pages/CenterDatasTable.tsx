@@ -7,7 +7,7 @@ const pct = (v: any) => `${Number(v || 0).toLocaleString('fr-FR', { maximumFract
 export function CenterDatasTable({ value, name, data }: { value: any, name: any, data: any }) {
     const resultCls = (v: number) => (v >= 0 ? 'pt-pos' : 'pt-neg');
     return (
-        <div className="pt-kpi" style={{ background: '#fff', border: '1px solid #ECE7E3' }}>
+        <div className="pt-kpi" style={{ background: '#fff', border: '1px solid #E7E7E6' }}>
             <h3 style={{ marginBottom: 12 }}>{name === "all" ? "All" : findNameWithId(data, name, "center")}</h3>
             <table className="pt-metric-table">
                 <thead>

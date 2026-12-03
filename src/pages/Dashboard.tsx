@@ -8,7 +8,6 @@ import { PageHeader, Segmented } from '../components/ui';
 
 import { useEffect, useState, useMemo } from 'react';
 
-import "./dashboard.css"
 
 const NO_IDS: string[] = [];
 

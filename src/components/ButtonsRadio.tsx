@@ -23,7 +23,7 @@ export function ButtonsRadio({ buttonsName, onChangeFunction, selectedButton }: 
                     <label 
                         className="btn"
                         htmlFor={`btnradio${index}`}
-                        style={{ backgroundColor: "#FFEEE7", border: "solid 1.11px #D95213", fontWeight: "normal", color: "#D95213", marginBottom: "0px" }}
+                        style={{ backgroundColor: "#FDF0E9", border: "solid 1.11px #DA5214", fontWeight: "normal", color: "#DA5214", marginBottom: "0px" }}
                     >
                         {buttonName.endsWith("s")? buttonName.toUpperCase() : buttonName.toUpperCase() + "S"}
                     </label>      
@@ -31,7 +31,7 @@ export function ButtonsRadio({ buttonsName, onChangeFunction, selectedButton }: 
                     <label 
                         className="btn"
                         htmlFor={`btnradio${index}`}
-                        style={{ backgroundColor: "#F2F2F2", border: "solid 0.56px #736A65", fontWeight: "lighter", color: "#706762", marginBottom: "0px" }}
+                        style={{ backgroundColor: "#F2F2F2", border: "solid 0.56px #484847", fontWeight: "lighter", color: "#484847", marginBottom: "0px" }}
                     >
                         {buttonName.endsWith("s")? buttonName.toUpperCase() : buttonName.toUpperCase() + "S"}
                     </label>

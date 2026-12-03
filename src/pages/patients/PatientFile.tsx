@@ -233,11 +233,11 @@ export function PatientFile({ clientId, data, user, onBack }: { clientId: string
                             ) : (
                                 <ResponsiveContainer width="100%" height={240}>
                                     <LineChart data={chartData} margin={{ top: 10, right: 16, bottom: 0, left: -18 }}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECE7E3" />
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7E7E6" />
                                         <XAxis dataKey="date" fontSize={12} tickLine={false} />
                                         <YAxis domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} fontSize={12} tickLine={false} />
                                         <Tooltip formatter={(v: any) => [`${v}/10`, 'Pain']} labelFormatter={(_, p: any) => p?.[0]?.payload?.full || ''} />
-                                        <Line type="monotone" dataKey="pain" stroke="#D95213" strokeWidth={3} dot={{ r: 5, fill: '#D95213', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 7 }} />
+                                        <Line type="monotone" dataKey="pain" stroke="#DA5214" strokeWidth={3} dot={{ r: 5, fill: '#DA5214', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 7 }} />
                                     </LineChart>
                                 </ResponsiveContainer>
                             )}

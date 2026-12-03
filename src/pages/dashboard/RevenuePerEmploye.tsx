@@ -2,8 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Too
 import { findNameWithId } from '../../tools/tools';
 import { ToggleChips } from '../../components/ui';
 
-const colors = ["FF9D70", "FFDDCD", "E5AB90", "CA7852", "202864", "5461C7", "6CBDFF", "5396D4"]
-const colorsStroke = ["D95213", "E9A98C", "BF8062", "934F30", "141940", "29358F", "3284C7", "2E6293"]
+const colors = ["DA5214", "3B6FD0", "2E8B57", "9B51B0", "B07D12", "D0437F", "0F95A8", "6B8E23"]
 
 const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })
 
@@ -36,7 +35,7 @@ export function RevenuePerEmploye({ data, employes, dataFiltered, funcFilter, fi
                 name: findNameWithId(data, item.name, "users"),
                 value: item.value,
                 fill: `#${colors[(index < 0 ? 0 : index) % 8]}`,
-                stroke: `#${colorsStroke[(index < 0 ? 0 : index) % 8]}`,
+                stroke: '#FFFFFF',
             }
         })
         .sort((a: any, b: any) => b.value - a.value)
@@ -52,7 +51,7 @@ export function RevenuePerEmploye({ data, employes, dataFiltered, funcFilter, fi
                     <input className="pt-input" aria-label="Month" type="month" value={month} onChange={(e) => { if (e.target.value) setMonth(e.target.value) }} />
                     <button type="button" aria-label="Next month" className="pt-btn pt-btn-ghost pt-btn-sm" onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
                 </div>
-                <div className="pt-muted pt-small">{monthLabel(month)} · total <b style={{ color: '#2B2522' }}>{euro.format(total)}</b></div>
+                <div className="pt-muted pt-small">{monthLabel(month)} · total <b style={{ color: '#141414' }}>{euro.format(total)}</b></div>
             </div>
             <ToggleChips
                 items={employes.map((id, index) => ({ id, label: findNameWithId(data, id, "users"), color: `#${colors[index % 8]}` }))}
@@ -62,7 +61,7 @@ export function RevenuePerEmploye({ data, employes, dataFiltered, funcFilter, fi
             />
             <div style={{ width: "100%", marginTop: 18 }}>
                     {bars.length === 0 ? (
-                        <div style={{ color: "rgb(115, 106, 101)", padding: "2vw", textAlign: "center" }}>No revenue for the selected employees in {monthLabel(month)}.</div>
+                        <div style={{ color: "#484847", padding: "2vw", textAlign: "center" }}>No revenue for the selected employees in {monthLabel(month)}.</div>
                     ) : (
                         // Vertical bars, one per employee; names are tilted when there are many
                         <ResponsiveContainer width="100%" height={360}>

@@ -451,7 +451,7 @@ export function DatabaseForm({ columnName, data, defaultValue, closePopupFunc, u
                 {(defaultValue === null) ? (
                     <span></span>
                 ) : (
-                    <Button variant='secondary' onClick={deleteDataCurrentRow} style={{ backgroundColor: "#FFF3EE", border: "solid 0.5px rgba(217, 82, 19, 0.24)", color: "#D95213"}} className="btn btn-danger">
+                    <Button variant='secondary' onClick={deleteDataCurrentRow} style={{ backgroundColor: "#FDF4EF", border: "solid 0.5px rgba(218, 82, 20, 0.24)", color: "#DA5214"}} className="btn btn-danger">
                         Delete
                     </Button>
                 )}

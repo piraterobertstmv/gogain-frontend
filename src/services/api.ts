@@ -86,6 +86,7 @@ export interface AggregateParams {
     period?: 'month' | 'day';
     center?: string[];
     worker?: string[];
+    bank?: 1;                    // include Société Générale expenses as BOSQUET costs (admins; used by Cash Flow)
 }
 
 export interface AggregateRow {

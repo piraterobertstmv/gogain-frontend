@@ -21,7 +21,7 @@ function Thumb({ file }: { file: PatientFile }) {
     }, [file]);
     if (url) return <img src={url} alt={file.filename} />;
     return (
-        <div style={{ textAlign: 'center', color: '#9C928C' }}>
+        <div style={{ textAlign: 'center', color: '#8A8A88' }}>
             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
             <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4 }}>{isPdf(file) ? 'PDF' : file.contentType.split('/')[1]?.toUpperCase() || 'FILE'}</div>
         </div>
@@ -109,7 +109,7 @@ export function Documents({ clientId, files, user, onChange }: { clientId: strin
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === 'Enter') inputRef.current?.click(); }}
                 >
-                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#D95213" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#DA5214" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>
                     <div style={{ fontWeight: 600, marginTop: 8 }}>{pending ? pending.name : 'Drop a file here or click to choose'}</div>
                     <div className="pt-muted pt-small">{pending ? formatSize(pending.size) : `X-rays, MRI, scans, reports, prescriptions · JPG, PNG, PDF, DICOM · max ${MAX_MB} MB`}</div>
                     <input ref={inputRef} type="file" accept={ACCEPT} hidden onChange={(e) => pick(e.target.files?.[0])} />

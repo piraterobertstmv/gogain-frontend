@@ -84,13 +84,14 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
         setFilterCashFlowDateEnd(range.end);
     }, [isFilterCashFlow]);
 
+    // Société Générale expenses are included as BOSQUET costs (bank: 1).
     // Totals come from the server (GET /reports/aggregate): revenues and costs from both
     // collections, excluding taxes. Regular users are limited to their centers on the server.
     const centerParam = isAdmin ? undefined : userCenterIds;
-    const summaryAgg = useAggregateEntries({ from: filterCashFlowDateBegin, to: filterCashFlowDateEnd, by: 'center', center: centerParam });
-    const trendAgg = useAggregateEntries({ from: filterTrendDateBegin, to: filterTrendDateEnd, by: 'worker', period: isFilterTrend ? 'day' : 'month' });
-    const chartByServiceAgg = useAggregateEntries(isGraphicView ? { from: filterChartDateBegin, to: filterChartDateEnd, by: 'service', center: centerParam } : null);
-    const chartMonthlyAgg = useAggregateEntries(isGraphicView ? { from: filterChartDateBegin, to: filterChartDateEnd, by: 'center', period: 'month', center: centerParam } : null);
+    const summaryAgg = useAggregateEntries({ from: filterCashFlowDateBegin, to: filterCashFlowDateEnd, by: 'center', center: centerParam, bank: 1 });
+    const trendAgg = useAggregateEntries({ from: filterTrendDateBegin, to: filterTrendDateEnd, by: 'worker', period: isFilterTrend ? 'day' : 'month', bank: 1 });
+    const chartByServiceAgg = useAggregateEntries(isGraphicView ? { from: filterChartDateBegin, to: filterChartDateEnd, by: 'service', center: centerParam, bank: 1 } : null);
+    const chartMonthlyAgg = useAggregateEntries(isGraphicView ? { from: filterChartDateBegin, to: filterChartDateEnd, by: 'center', period: 'month', center: centerParam, bank: 1 } : null);
     const reportError = summaryAgg.error || trendAgg.error || chartByServiceAgg.error || chartMonthlyAgg.error;
 
     const split = (entries: any[]) => ({
@@ -120,7 +121,7 @@ export function CashFlow({ data, user }: { data: any, user: any }) {
     }, [chartMonthlyAgg.entries, data, filterChartDateBegin, filterChartDateEnd]);
 
     return (
-        <div className="main-container">
+        <div className="main-container" style={{ backgroundColor: "#FFFFFF", minHeight: "100%" }}>
             <div className="header-section">
                 <h1 className="page-title">💰 Cash Flow Analysis</h1>
                 <p className="page-subtitle">Complete financial overview combining revenue and expenses (amounts excluding taxes)</p>
