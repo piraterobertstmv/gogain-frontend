@@ -2,7 +2,6 @@ import { findNameWithId } from '../tools/tools';
 import { dateRangeBounds, dayKey, isInRange, monthKey, monthsBetween, netAmount, round2 } from '../tools/finance';
 import { useAggregateEntries } from '../services/serverData';
 import { FinancialTransaction } from "./dashboard/FinancialTransaction";
-import { PiePlotRevenue } from "./dashboard/PiePlotRevenue";
 import { RevenuePerEmploye } from './dashboard/RevenuePerEmploye';
 import { CenterDatasView } from './CenterDatasView'
 
@@ -132,6 +131,10 @@ function sumRevenuPerColNamePerDay(dataFiltered: any[], colName: string, data: a
     return finalizeBuckets(buckets, idCalculus);
 }
 
+
+// Centers left out of the "Financial transactions" charts
+const isHiddenFinancialCenter = (name: string = "") => /^(CASA PADEL|PSG)\b/.test(name.trim().toUpperCase());
+
 export function Dashboard({ data, user }: { data: any, user?: any }) {
     // Get initial date values
     const now = new Date();
@@ -140,12 +143,9 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
     const maxDays = new Date(currentYear, monthNumber, 0).getDate();
 
     const [financialTransItems, setFinancialTransItems] = useState<string[]>([]);
-    const [piePlotRevenueItems, setPiePlotRevenueItems] = useState<string[]>([]);
     const [revenuePerEmployeItems, setRevenuePerEmployeItems] = useState<string[]>([]);
 
     const [isFilterFinancal, setIsFilterFinancal] = useState<boolean>(true);
-    const [isFilterPiePlot, setIsFilterPiePlot] = useState<boolean>(true);
-    const [isFilterRevenue, setIsFilterRevenue] = useState<boolean>(true);
     const [isGraphicView, setIsGraphicView] = useState<boolean>(false);
     const [idButtons, setIdButtons] = useState<number>(0);
 
@@ -171,6 +171,13 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
         return filteredCenters.length > 0 ? filteredCenters : allCenters;
     }, [isAdmin, allCenters, userCenterIds]);
 
+
+    // Financial transactions: every visible center except Casa Padel and PSG
+    const financialCenters = useMemo(() => {
+        const nameById = new Map((data?.center || []).map((c: any) => [c._id, c.name]));
+        return centers.filter((id: string) => !isHiddenFinancialCenter(nameById.get(id) as string));
+    }, [centers, data?.center]);
+
     const employes = useMemo(() => {
         if (!data?.users || !Array.isArray(data.users)) return NO_IDS;
         if (isAdmin) return allEmployees;
@@ -188,11 +195,11 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
 
     const [filterFinDateBegin, setFilterFinDateBegin] = useState<string>(formatDate(currentYear, 1, 1));
     const [filterFinDateEnd, setFilterFinDateEnd] = useState<string>(formatDate(currentYear, 12, 31));
-    const [filterPieDateBegin, setFilterPieDateBegin] = useState<string>(formatDate(currentYear, 1, 1));
-    const [filterPieDateEnd, setFilterPieDateEnd] = useState<string>(formatDate(currentYear, 12, 31));
-    const [filterRevDateBegin, setFilterRevDateBegin] = useState<string>(formatDate(currentYear, 1, 1));
-    const [filterRevDateEnd, setFilterRevDateEnd] = useState<string>(formatDate(currentYear, 12, 31));
-    const [filterCenterEmploye, setFilterCenterEmploye] = useState<string[]>([]);
+    // Revenue per employee: one month at a time ("YYYY-MM"), current month by default
+    const [employeeMonth, setEmployeeMonth] = useState<string>(`${currentYear}-${String(monthNumber).padStart(2, '0')}`);
+    const [employeeYear, employeeMonthNumber] = employeeMonth.split('-').map(Number);
+    const filterRevDateBegin = formatDate(employeeYear, employeeMonthNumber, 1);
+    const filterRevDateEnd = formatDate(employeeYear, employeeMonthNumber, new Date(employeeYear, employeeMonthNumber, 0).getDate());
 
     const styleBut: string[] = ["1px solid #DEDEDE", "1px solid #D95213"];
 
@@ -201,9 +208,8 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
     // Select every center/employee by default. Only re-run when the available lists change
     // (it used to also run on every data/filter change, wiping the user's checkbox choices).
     useEffect(() => {
-        setFinancialTransItems(centers);
-        setPiePlotRevenueItems(centers);
-    }, [centers]);
+        setFinancialTransItems(financialCenters);
+    }, [financialCenters]);
 
     useEffect(() => {
         setRevenuePerEmployeItems(employes);
@@ -220,33 +226,12 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
         }
     }, [isFilterFinancal, currentYear, monthNumber, maxDays])
 
-    useEffect(() => {
-        if (!isFilterPiePlot) {
-            setFilterPieDateBegin(formatDate(currentYear, monthNumber, 1))
-            setFilterPieDateEnd(formatDate(currentYear, monthNumber, maxDays))
-        } else {
-            setFilterPieDateBegin(formatDate(currentYear, 1, 1))
-            setFilterPieDateEnd(formatDate(currentYear, 12, 31))
-        }
-    }, [isFilterPiePlot, currentYear, monthNumber, maxDays])
-
-    useEffect(() => {
-        if (!isFilterRevenue) {
-            setFilterRevDateBegin(formatDate(currentYear, monthNumber, 1))
-            setFilterRevDateEnd(formatDate(currentYear, monthNumber, maxDays))
-        } else {
-            setFilterRevDateBegin(formatDate(currentYear, 1, 1))
-            setFilterRevDateEnd(formatDate(currentYear, 12, 31))
-        }
-    }, [isFilterRevenue, currentYear, monthNumber, maxDays])
-
     // Totals computed by the server (GET /reports/aggregate) for each chart's own date range.
     // They come back as one summary entry per entity and period (revenues and costs from both
     // collections, excluding taxes), so the calculations below work exactly as before.
     const financialAgg = useAggregateEntries({ from: filterFinDateBegin, to: filterFinDateEnd, by: 'center', period: differenceInDays <= 31 ? 'day' : 'month' });
-    const pieAgg = useAggregateEntries({ from: filterPieDateBegin, to: filterPieDateEnd, by: 'center' });
-    // The employee chart's center filter is applied on the server (the totals are grouped by worker)
-    const employeeAgg = useAggregateEntries({ from: filterRevDateBegin, to: filterRevDateEnd, by: 'worker', period: isFilterRevenue ? 'month' : 'day', center: filterCenterEmploye });
+    // Revenue per employee (all centers) for the chosen month
+    const employeeAgg = useAggregateEntries({ from: filterRevDateBegin, to: filterRevDateEnd, by: 'worker' });
 
     // "Center Datas" view: all-time totals and current-month totals per center (only fetched when shown)
     const monthRange = { from: formatDate(currentYear, monthNumber, 1), to: formatDate(currentYear, monthNumber, maxDays) };
@@ -257,27 +242,21 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
         () => applyFilter(financialAgg.entries, "center", financialTransItems, filterFinDateBegin, filterFinDateEnd, NO_IDS),
         [financialAgg.entries, financialTransItems, filterFinDateBegin, filterFinDateEnd]
     );
-    const dataFilteredPiePlot = useMemo(
-        () => applyFilter(pieAgg.entries, "center", piePlotRevenueItems, filterPieDateBegin, filterPieDateEnd, NO_IDS),
-        [pieAgg.entries, piePlotRevenueItems, filterPieDateBegin, filterPieDateEnd]
-    );
     const dataFilteredPerEmp = useMemo(
         () => applyFilter(employeeAgg.entries, "worker", revenuePerEmployeItems, filterRevDateBegin, filterRevDateEnd, NO_IDS),
         [employeeAgg.entries, revenuePerEmployeItems, filterRevDateBegin, filterRevDateEnd]
     );
-    const reportError = financialAgg.error || pieAgg.error || employeeAgg.error || centerAllTimeAgg.error || centerMonthAgg.error;
+    const reportError = financialAgg.error || employeeAgg.error || centerAllTimeAgg.error || centerMonthAgg.error;
 
     const financialChartData = useMemo(() => differenceInDays <= 31
         ? sumRevenuPerColNamePerDay(dataFilteredFinancial, "center", data, idButtons)
         : sumRevenuPerColNamePerDate(dataFilteredFinancial, "center", data, idButtons, filterFinDateBegin, filterFinDateEnd),
         [dataFilteredFinancial, data, idButtons, differenceInDays, filterFinDateBegin, filterFinDateEnd]
     );
-    const pieResult = useMemo(() => sumRevenuPerColName(dataFilteredPiePlot, "center", centers, false), [dataFilteredPiePlot, centers]);
-    const pieRevenue = useMemo(() => sumRevenuPerColName(dataFilteredPiePlot, "center", centers, true), [dataFilteredPiePlot, centers]);
-    const employeeChartData = useMemo(() => isFilterRevenue
-        ? sumRevenuPerColNamePerDate(dataFilteredPerEmp, "worker", data, idButtons, filterRevDateBegin, filterRevDateEnd)
-        : sumRevenuPerColNamePerDay(dataFilteredPerEmp, "worker", data, idButtons),
-        [dataFilteredPerEmp, data, idButtons, isFilterRevenue, filterRevDateBegin, filterRevDateEnd]
+    // Revenue (excl. taxes) per selected employee for the chosen month: [{ name: workerId, value }]
+    const employeeChartData = useMemo(
+        () => sumRevenuPerColName(dataFilteredPerEmp, "worker", revenuePerEmployeItems, true),
+        [dataFilteredPerEmp, revenuePerEmployeItems]
     );
 
     return <>
@@ -294,11 +273,8 @@ export function Dashboard({ data, user }: { data: any, user?: any }) {
             )}
             {(!isGraphicView) && (
             <div>
-                <FinancialTransaction data={data} dataFiltered={financialChartData} funcFilter={setFinancialTransItems} filterData={financialTransItems} dateBeg={filterFinDateBegin} dateEnd={filterFinDateEnd} setDateBeg={setFilterFinDateBegin} setDateEnd={setFilterFinDateEnd} isGraphicView={isFilterFinancal} setIsGraphicView={setIsFilterFinancal} idButtons={idButtons} setIdButtons={setIdButtons}/>
-                <div style={{ display: "flex" }}>
-                    <PiePlotRevenue data={data} dataFiltered={pieResult} dataFilteredCumul={pieRevenue} funcFilter={setPiePlotRevenueItems} filterData={piePlotRevenueItems} dateBeg={filterPieDateBegin} dateEnd={filterPieDateEnd} setDateBeg={setFilterPieDateBegin} setDateEnd={setFilterPieDateEnd} isGraphicView={isFilterPiePlot} setIsGraphicView={setIsFilterPiePlot}/>
-                    <RevenuePerEmploye data={data} dataFiltered={employeeChartData} funcFilter={setRevenuePerEmployeItems} filterData={revenuePerEmployeItems} dateBeg={filterRevDateBegin} dateEnd={filterRevDateEnd} setDateBeg={setFilterRevDateBegin} setDateEnd={setFilterRevDateEnd} setFilterCenterEmploye={setFilterCenterEmploye} isGraphicView={isFilterRevenue} setIsGraphicView={setIsFilterRevenue}/>
-                </div>
+                <FinancialTransaction data={data} centers={financialCenters} dataFiltered={financialChartData} funcFilter={setFinancialTransItems} filterData={financialTransItems} dateBeg={filterFinDateBegin} dateEnd={filterFinDateEnd} setDateBeg={setFilterFinDateBegin} setDateEnd={setFilterFinDateEnd} isGraphicView={isFilterFinancal} setIsGraphicView={setIsFilterFinancal} idButtons={idButtons} setIdButtons={setIdButtons}/>
+                <RevenuePerEmploye data={data} employes={employes} dataFiltered={employeeChartData} funcFilter={setRevenuePerEmployeItems} filterData={revenuePerEmployeItems} month={employeeMonth} setMonth={setEmployeeMonth}/>
             </div>
             )}
         </div>

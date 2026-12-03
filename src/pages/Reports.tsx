@@ -151,7 +151,66 @@ export function Reports({ data } : { data: any }) {
         }
     }
 
+    // ---- Clients export: the stored client details only (no transactions) ----
+    const CLIENT_COLUMNS: [string, string][] = [
+        ["First Name", "firstName"],
+        ["Last Name", "lastName"],
+        ["Email", "email"],
+        ["Phone Number", "phoneNumber"],
+        ["Gender", "gender"],
+        ["Birthdate", "birthdate"],
+        ["Zipcode", "zipcode"],
+        ["City", "city"],
+        ["Address", "address"],
+    ]
+
+    // Birthdates are saved as midnight French time (22:00/23:00 UTC the day before),
+    // so format them in Paris time to get the right day. Output: YYYY-MM-DD.
+    const parisDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" })
+    function formatBirthdate(value: any): string {
+        if (!value) return ""
+        const date = new Date(value)
+        return isNaN(date.getTime()) ? "" : parisDate.format(date)
+    }
+
+    // Standard CSV quoting: wrap in quotes, double any quote inside
+    const csvCell = (value: any) => `"${String(value ?? "").replace(/"/g, '""')}"`
+
+    // Placeholder addresses (e.g. "noemail@example.com") mark clients without real contact details: skip them
+    const isPlaceholderEmail = (email: any) => String(email ?? "").trim().toLowerCase().endsWith("@example.com")
+    const exportableClients: any[] = (data?.client || []).filter((client: any) => !isPlaceholderEmail(client.email))
+
+    function exportClientsCSV() {
+        const clients = [...exportableClients].sort((a: any, b: any) =>
+            `${a.lastName ?? ""} ${a.firstName ?? ""}`.localeCompare(`${b.lastName ?? ""} ${b.firstName ?? ""}`, "fr", { sensitivity: "base" })
+        )
+        const header = CLIENT_COLUMNS.map(([label]) => csvCell(label)).join(",")
+        const rows = clients.map((client: any) =>
+            CLIENT_COLUMNS.map(([, key]) => csvCell(key === "birthdate" ? formatBirthdate(client[key]) : client[key])).join(",")
+        )
+        const blob = new Blob(["﻿" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement("a")
+        link.href = url
+        link.setAttribute("download", "clients.csv")
+        link.style.visibility = "hidden"
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        URL.revokeObjectURL(url)
+    }
+
+    const clientCount = exportableClients.length
+
     return <>
+        <div style={{ margin: "1vw 2vw 0vw 2vw", paddingBottom: "1.5vw", borderBottom: "1px solid #DEDEDE" }}>
+            <div style={{ color: "rgb(115, 106, 101)", marginBottom: "0.5vw" }}>
+                Clients list: First Name, Last Name, Email, Phone Number, Gender, Birthdate, Zipcode, City and Address ({clientCount} clients; clients with an "@example.com" email are left out)
+            </div>
+            <button className="logout-button" style={{ margin: 0 }} disabled={clientCount === 0} onClick={exportClientsCSV}>
+                Export clients
+            </button>
+        </div>
         <div style={{ margin: "1vw 0vw 0vw 0vw"}}>
             <span style={{ margin: "0vw 0vw 0vw 2vw", color: "rgb(115, 106, 101)"}}>
                 Select the filters you need in your csv

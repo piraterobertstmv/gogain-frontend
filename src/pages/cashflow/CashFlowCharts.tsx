@@ -2,9 +2,7 @@ import { CashFlowPieChart } from "../../components/graphics/CashFlowPieChart"
 import { CashFlowLineChart } from "../../components/graphics/CashFlowLineChart"
 import { CashFlowBarChart } from "../../components/graphics/CashFlowBarChart"
 import { useState } from 'react'
-import casaPadel from '../../assets/casa_padel.svg';
 import goGain from '../../assets/Logo.png';
-import PSG from '../../assets/Paris_Saint-Germain_Logo.svg';
 
 export function CashFlowCharts({ 
     revenueData, 
@@ -132,9 +130,7 @@ export function CashFlowCharts({
                 </div>
 
                 <div>
-                    <img style={{ width: '110px', height: '80px' }} src={casaPadel} alt="My Icon" />
-                    <img style={{ height: '50px' }} src={goGain} alt="My Icon" />
-                    <img style={{ width: '110px', height: '60px' }} src={PSG} alt="My Icon" />
+                    <img style={{ height: '80px', marginRight: '4vw' }} src={goGain} alt="GoGain" />
                 </div>
             </div>
             

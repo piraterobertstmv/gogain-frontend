@@ -2,10 +2,9 @@ import "./CenterDatasView.css"
 import { CenterDatasTable } from './CenterDatasTable'
 import { findNameWithId } from '../tools/tools';
 import { useMemo } from 'react';
+import { TopClients } from './TopClients';
 import { netAmount } from '../tools/finance';
-import casaPadel from '../assets/casa_padel.svg';
 import goGain from '../assets/Logo.png';
-import PSG from '../assets/Paris_Saint-Germain_Logo.svg';
 
 // Totals per center from the server (GET /reports/aggregate, grouped by center):
 // `allTimeEntries` = everything, `monthEntries` = current month. Both include revenues and
@@ -79,76 +78,6 @@ function createDataToView(data: any, allTimeEntries: any[], monthEntries: any[])
     return dataToView
 }
 
-// function concentrateData(data: any, dataToView: any) {
-//     let res: any = {
-//         All: dataToView.all,
-//         GoGain: {
-//             month: { costs: 0, income: 0, margin: 0, profit: 0 },
-//             accumulated: { costs: 0, income: 0, margin: 0, profit: 0 }
-//         },
-//         CasaPadel: {
-//             month: { costs: 0, income: 0, margin: 0, profit: 0 },
-//             accumulated: { costs: 0, income: 0, margin: 0, profit: 0 }
-//         },
-//         PSG: {
-//             month: { costs: 0, income: 0, margin: 0, profit: 0 },
-//             accumulated: { costs: 0, income: 0, margin: 0, profit: 0 }
-//         },
-//     }
-
-//     const keys = Object.keys(dataToView);
-//     for (let i = 0; i < keys.length; i++) {
-//         const key = keys[i]
-//         const value = dataToView[key]
-
-//         const name = findNameWithId(data, key, "center")
-
-//         if (name === "CASA PADEL 1" || name === "CASA PADEL 2" || name === "CASA PADEL 2") {
-//             res.CasaPadel.month.costs += value.month.costs
-//             res.CasaPadel.month.income += value.month.income
-
-//             res.CasaPadel.accumulated.costs += value.accumulated.costs
-//             res.CasaPadel.accumulated.income += value.accumulated.income
-//         }
-
-//         if (name === "BOSQUET" || name === "CORPORATE" || name === "APP" || name === "DIGITAL (GAIN ONE)") {
-//             res.GoGain.month.costs += value.month.costs
-//             res.GoGain.month.income += value.month.income
-
-//             res.GoGain.accumulated.costs += value.accumulated.costs
-//             res.GoGain.accumulated.income += value.accumulated.income
-//         }
-
-//         if (name === "PSG") {
-//             res.PSG.month.costs += value.month.costs
-//             res.PSG.month.income += value.month.income
-
-//             res.PSG.accumulated.costs += value.accumulated.costs
-//             res.PSG.accumulated.income += value.accumulated.income
-//         }
-//     }
-
-//     res.GoGain.month.profit = parseFloat((res.GoGain.month.income - res.GoGain.month.costs).toFixed(2))
-//     res.CasaPadel.month.profit = parseFloat((res.CasaPadel.month.income - res.CasaPadel.month.costs).toFixed(2))
-//     res.PSG.month.profit = parseFloat((res.PSG.month.income - res.PSG.month.costs).toFixed(2))
-
-//     res.GoGain.accumulated.profit = parseFloat((res.GoGain.accumulated.income - res.GoGain.accumulated.costs).toFixed(2))
-//     res.CasaPadel.accumulated.profit = parseFloat((res.CasaPadel.accumulated.income - res.CasaPadel.accumulated.costs).toFixed(2))
-//     res.PSG.accumulated.profit = parseFloat((res.PSG.accumulated.income - res.PSG.accumulated.costs).toFixed(2))
-
-//     res.GoGain.month.margin = res.GoGain.month.income == 0 ? "0" : parseFloat((((res.GoGain.month.income - res.GoGain.month.costs) / res.GoGain.month.income) * 100).toFixed(2))
-//     res.CasaPadel.month.margin = res.CasaPadel.month.income == 0 ? "0" : parseFloat((((res.CasaPadel.month.income - res.CasaPadel.month.costs) / res.CasaPadel.month.income) * 100).toFixed(2))
-//     res.PSG.month.margin = res.PSG.month.income == 0 ? "0" : parseFloat((((res.PSG.month.income - res.PSG.month.costs) / res.PSG.month.income) * 100).toFixed(2))
-
-//     res.GoGain.accumulated.margin = res.GoGain.accumulated.income == 0 ? "0" : parseFloat((((res.GoGain.accumulated.income - res.GoGain.accumulated.costs) / res.GoGain.accumulated.income) * 100).toFixed(2))
-//     res.CasaPadel.accumulated.margin = res.CasaPadel.accumulated.income == 0 ? "0" : parseFloat((((res.CasaPadel.accumulated.income - res.CasaPadel.accumulated.costs) / res.CasaPadel.accumulated.income) * 100).toFixed(2))
-//     res.PSG.accumulated.margin = res.PSG.accumulated.income == 0 ? "0" : parseFloat((((res.PSG.accumulated.income - res.PSG.accumulated.costs) / res.PSG.accumulated.income) * 100).toFixed(2))
-
-//     return res
-// }
-
-
-
 export function CenterDatasView({ data, allTimeEntries, monthEntries } : { data: any, allTimeEntries: any[], monthEntries: any[] }) {
     const dataToView: any = useMemo(() => createDataToView(data, allTimeEntries, monthEntries), [data, allTimeEntries, monthEntries])
     // const dataToView: any = concentrateData(data, dataToViewRaw)
@@ -163,10 +92,8 @@ export function CenterDatasView({ data, allTimeEntries, monthEntries } : { data:
                 {Object.entries(dataToView).map(([key, value]: any) => (
                     key === "all" && <CenterDatasTable value={value} name={key} data={data} />
                 ))}
-                <div style={{ width: "-webkit-fill-available", display: "flex", justifyContent: "space-evenly" }}>
-                    <img style={{ marginRight:"15px", width: '210px', height: '110px' }} src={casaPadel} alt="My Icon" />
-                    <img style={{ marginRight:"35px", height: '130px' }} src={goGain} alt="My Icon" />
-                    <img style={{ marginRight:"15px", width: '110px', height: '180px' }} src={PSG} alt="My Icon" />
+                <div style={{ width: "-webkit-fill-available", display: "flex", justifyContent: "center" }}>
+                    <img style={{ height: '130px' }} src={goGain} alt="GoGain" />
                 </div>
             </div>
         </div>
@@ -180,22 +107,7 @@ export function CenterDatasView({ data, allTimeEntries, monthEntries } : { data:
             </div>
         </div>
 
-        <div style={{ marginTop: "1vh", marginLeft: "1vw" }}>
-            <span style={{ fontSize: "2em", marginLeft: "2vw", fontWeight: "600" }}>Casa Padel</span>
-            {/* <img style={{ width: '110px', height: '80px' }} src={myIcon} alt="My Icon" /> */}
-            <div style={{ display: "flex", flexWrap: "nowrap" }}>
-            {Object.entries(dataToView).map(([key, value]: any) => (
-                (findNameWithId(data, key, "center") === "CASA PADEL 1" || findNameWithId(data, key, "center") === "CASA PADEL 2" || findNameWithId(data, key, "center") === "CASA PADEL 3") && <CenterDatasTable value={value} name={key} data={data} />
-            ))}
-            </div>
-        </div>
-
-        <div style={{ marginTop: "1vh", marginLeft: "1vw" }}>
-            <span style={{ fontSize: "2em", marginLeft: "2vw", fontWeight: "600" }}>PSG</span>
-            {Object.entries(dataToView).map(([key, value]: any) => (
-                findNameWithId(data, key, "center") === "PSG" && <CenterDatasTable value={value} name={key} data={data} />
-            ))}
-        </div>
+        <TopClients data={data} />
     </div>
     </>
 }
