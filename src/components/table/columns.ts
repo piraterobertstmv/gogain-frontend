@@ -21,10 +21,11 @@ const TRANSACTION_COLUMNS = [
     "service"
 ];
 
-const USER_COLUMNS = ["email", "isAdmin", "centers", "services", "lastName", "firstName", "percentage"];
+const USER_COLUMNS = ["email", "isAdmin", "centers", "services", "lastName", "firstName", "percentage", "active"];
 
 const USER_LABELS: Record<string, string> = {
     isAdmin: "Is admin",
+    active: "Status",
     centers: "Centers",
     services: "Services",
     lastName: "Last name",

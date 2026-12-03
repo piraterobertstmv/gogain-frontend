@@ -251,6 +251,8 @@ function TableRowInner({ column, columns, data, dataRow, indexIn, resetDataFunc,
         const res = { ...dataRow }
 
         if ('isAdmin' in res) {
+            // Deactivated users keep their history but cannot log in
+            res['active'] = res['active'] === false ? 'DEACTIVATED' : 'ACTIVE'
             if (res['isAdmin'])
                 res['isAdmin'] = 'ADMINISTRATOR'
             else
