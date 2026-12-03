@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import { BodyMap, PainPoint, painColor } from '../../components/BodyMap';
-import { PAIN_TYPES, PatientSession, saveSession, TREATMENTS } from '../../services/patients';
+import { DictatedSession, PAIN_TYPES, PatientSession, saveSession, TREATMENTS } from '../../services/patients';
+import { MicButton, SessionDictation } from './Dictation';
 import { Chips, PainLegend, PainScale, toDateInput, toDateTimeInput } from './shared';
 
 function emptySession(user: any, previous?: PatientSession): PatientSession {
@@ -38,6 +39,27 @@ export function SessionForm({ clientId, session, previous, data, user, onClose, 
     const [error, setError] = useState<string | null>(null);
 
     const set = <K extends keyof PatientSession>(key: K, value: PatientSession[K]) => setForm((f) => ({ ...f, [key]: value }));
+    // Dictated text is added after what is already written
+    const appendText = (key: keyof PatientSession, text: string) => setForm((f) => {
+        const current = String((f[key] as string) || '').trim();
+        return { ...f, [key]: current ? `${current}\n${text}` : text };
+    });
+    // Whole-session dictation: text boxes get the new text appended, lists are merged,
+    // pain level / evolution are only filled if still empty
+    const applyDictation = (fields: DictatedSession) => setForm((f) => {
+        const next: PatientSession = { ...f };
+        (['reason', 'subjective', 'objective', 'diagnosis', 'treatmentNotes', 'notes', 'homeExercises', 'plan'] as const).forEach((key) => {
+            const text = fields[key];
+            if (!text) return;
+            const current = String(next[key] || '').trim();
+            (next as any)[key] = key === 'reason' && current ? current : current ? `${current}\n${text}` : text;
+        });
+        if (fields.treatments?.length) next.treatments = [...new Set([...(next.treatments || []), ...fields.treatments])];
+        if (fields.painTypes?.length) next.painTypes = [...new Set([...(next.painTypes || []), ...fields.painTypes])];
+        if (fields.painLevel !== undefined && (next.painLevel === null || next.painLevel === undefined)) next.painLevel = fields.painLevel;
+        if (fields.evolution && !next.evolution) next.evolution = fields.evolution;
+        return next;
+    });
     const setPoint = (region: string, intensity: number) =>
         set('painPoints', form.painPoints.map((p) => (p.region === region ? { ...p, intensity } : p)));
 
@@ -61,7 +83,10 @@ export function SessionForm({ clientId, session, previous, data, user, onClose, 
 
     const field = (key: keyof PatientSession, label: string, placeholder = '', wide = true, rows = 3) => (
         <div className={`pt-field${wide ? ' pt-field-wide' : ''}`}>
-            <label htmlFor={`s-${String(key)}`}>{label}</label>
+            <div className="pt-field-label">
+                <label htmlFor={`s-${String(key)}`}>{label}</label>
+                <MicButton onText={(text) => appendText(key, text)} />
+            </div>
             <textarea id={`s-${String(key)}`} rows={rows} placeholder={placeholder} value={(form[key] as string) || ''} onChange={(e) => set(key, e.target.value as any)} />
         </div>
     );
@@ -75,6 +100,11 @@ export function SessionForm({ clientId, session, previous, data, user, onClose, 
                 <Modal.Title>{session ? 'Edit session' : 'New session'}</Modal.Title>
             </Modal.Header>
             <Modal.Body className="pt" style={{ background: '#fff', padding: '18px 24px 0', minHeight: 'auto' }}>
+                {/* 0. Dictation */}
+                <div className="pt-form-section">
+                    <SessionDictation onFields={(fields) => applyDictation(fields)} />
+                </div>
+
                 {/* 1. Visit */}
                 <div className="pt-form-section">
                     <div className="pt-form-section-title">Visit</div>
@@ -91,7 +121,10 @@ export function SessionForm({ clientId, session, previous, data, user, onClose, 
                             </select>
                         </div>
                         <div className="pt-field pt-field-wide">
-                            <label htmlFor="s-reason">Reason for consultation</label>
+                            <div className="pt-field-label">
+                                <label htmlFor="s-reason">Reason for consultation</label>
+                                <MicButton onText={(text) => appendText('reason', text)} />
+                            </div>
                             <input id="s-reason" placeholder="e.g. Lower back pain after lifting, follow-up of knee sprain…" value={form.reason || ''} onChange={(e) => set('reason', e.target.value)} />
                         </div>
                     </div>
